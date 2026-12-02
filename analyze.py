@@ -5,163 +5,233 @@ import json
 import math
 import os
 import re
-import time
-import zipfile
 import unicodedata
+import zipfile
 from datetime import datetime
 from difflib import SequenceMatcher
 from zoneinfo import ZoneInfo
 
 import requests
 
-# --------------------------------------------------
-# BONAFIDE AI SETTINGS
-# --------------------------------------------------
+# ==================================================
+# BONAFIDE AI CONFIGURATION
+# ==================================================
 
 API = "https://v3.football.api-sports.io"
-KEY = os.getenv("APISPORTS_KEY", "").strip()
-TZ = os.getenv("TIMEZONE", "America/Chicago")
-OUT = os.path.join("docs", "data.json")
+API_KEY = os.getenv("APISPORTS_KEY", "").strip()
 
-DATA_REPO = "https://github.com/oladeeayo/open-matchday"
-DATA_ZIP = (
+TIMEZONE = os.getenv("TIMEZONE", "America/Chicago")
+
+OUTPUT_FILE = "docs/data.json"
+
+DATA_ZIP_URL = (
     "https://github.com/oladeeayo/open-matchday/"
     "archive/refs/heads/master.zip"
 )
-DATA_INDEX = (
+
+LEAGUE_INDEX_URL = (
     "https://raw.githubusercontent.com/oladeeayo/"
     "open-matchday/master/LEAGUE_INDEX.md"
 )
 
 SEASON_CODE = "2627"
 MAX_FIXTURES = 20
+MIN_CONFIDENCE = 0.62
 
 session = requests.Session()
 session.headers.update({
-    "User-Agent": "BONAFIDE-AI-Football-Predictor/1.0"
+    "User-Agent": "BONAFIDE-AI-Football/1.0"
 })
 
 
-# --------------------------------------------------
-# GENERAL HELPERS
-# --------------------------------------------------
+# ==================================================
+# TEXT HELPERS
+# ==================================================
 
 def normalize_name(value):
     value = unicodedata.normalize("NFKD", str(value))
     value = "".join(
-        c for c in value if not unicodedata.combining(c)
+        char for char in value
+        if not unicodedata.combining(char)
     )
+
     value = value.lower()
-    value = re.sub(r"\b(fc|afc|sc|cf)\b", "", value)
+
+    value = re.sub(
+        r"\b(fc|afc|sc|cf)\b",
+        "",
+        value
+    )
+
     value = re.sub(r"[^a-z0-9]", "", value)
+
     return value
 
 
-def safe_get(url, timeout=120):
-    response = session.get(url, timeout=timeout)
-    response.raise_for_status()
-    return response
-
-
-def api_get(endpoint, params):
-    if not KEY:
-        raise RuntimeError(
-            "APISPORTS_KEY is missing from GitHub Actions secrets."
-        )
-
+def download_file(url, timeout=180):
     response = session.get(
-        f"{API}/{endpoint}",
-        headers={"x-apisports-key": KEY},
-        params=params,
-        timeout=40
+        url,
+        timeout=timeout
     )
 
     response.raise_for_status()
+
+    return response
+
+
+# ==================================================
+# API-FOOTBALL FIXTURES
+# ==================================================
+
+def get_fixtures(date):
+    if not API_KEY:
+        raise RuntimeError(
+            "APISPORTS_KEY is missing. "
+            "Check GitHub Actions secrets."
+        )
+
+    print("Downloading today's fixtures...")
+
+    response = session.get(
+        f"{API}/fixtures",
+        headers={
+            "x-apisports-key": API_KEY
+        },
+        params={
+            "date": date,
+            "timezone": TIMEZONE
+        },
+        timeout=45
+    )
+
+    response.raise_for_status()
+
     data = response.json()
 
     if data.get("errors"):
-        raise RuntimeError(f"API error: {data['errors']}")
+        raise RuntimeError(
+            f"API-Football error: {data['errors']}"
+        )
 
     return data.get("response", [])
 
 
-# --------------------------------------------------
-# DOWNLOAD OPEN-MATCHDAY DATA
-# --------------------------------------------------
+# ==================================================
+# COMPETITION INDEX
+# ==================================================
 
 def load_league_index():
-    print("Downloading open-matchday competition index...")
+    print("Downloading competition index...")
 
-    response = safe_get(DATA_INDEX, timeout=40)
+    response = download_file(
+        LEAGUE_INDEX_URL,
+        timeout=45
+    )
 
-    leagues = {}
+    competitions = {}
 
     for line in response.text.splitlines():
-        if not line.startswith("|"):
+
+        # IMPORTANT:
+        # The source index rows do not necessarily
+        # begin with a pipe character.
+        if "|" not in line:
             continue
 
         cells = [
             item.strip()
-            for item in line.strip().strip("|").split("|")
+            for item in line.split("|")
         ]
 
         if len(cells) < 3:
             continue
 
-        folder = cells[0].strip("`")
-        league_name = cells[1]
-        country = cells[2]
+        folder = cells[0].strip().strip("`").strip()
+        league = cells[1].strip()
+        country = cells[2].strip()
 
         if (
-            folder
-            and league_name
-            and folder.lower() != "folder"
-            and not folder.startswith("---")
+            not folder
+            or not league
+            or folder.lower() == "folder"
+            or folder.startswith("---")
         ):
-            leagues[folder] = {
-                "name": league_name,
-                "country": country
-            }
+            continue
 
-    return leagues
-
-
-def load_match_results():
-    print("Downloading current-season football results...")
-
-    response = safe_get(DATA_ZIP, timeout=180)
+        competitions[folder] = {
+            "league": league,
+            "country": country
+        }
 
     print(
-        f"Dataset downloaded: "
-        f"{len(response.content) / 1024 / 1024:.1f} MB"
+        f"Competition index loaded: "
+        f"{len(competitions)} competitions."
     )
 
-    index = load_league_index()
-    results = {}
+    if not competitions:
+        raise RuntimeError(
+            "No competitions were found in LEAGUE_INDEX.md. "
+            "Check the downloaded index format."
+        )
+
+    return competitions
+
+
+# ==================================================
+# DOWNLOAD CURRENT-SEASON RESULTS
+# ==================================================
+
+def load_results(index):
+    print("Downloading current-season results...")
+
+    response = download_file(
+        DATA_ZIP_URL,
+        timeout=240
+    )
+
+    print(
+        "Dataset download completed: "
+        f"{len(response.content) / 1024 / 1024:.1f} MB"
+    )
 
     archive = zipfile.ZipFile(
         io.BytesIO(response.content)
     )
 
-    files = [
-        name for name in archive.namelist()
-        if name.endswith(f"results_{SEASON_CODE}.csv")
-        and "/data/" in name
+    results = {}
+
+    csv_files = [
+        filename
+        for filename in archive.namelist()
+        if filename.endswith(
+            f"results_{SEASON_CODE}.csv"
+        )
+        and "/data/" in filename
     ]
 
-    for filename in files:
+    print(
+        f"Results CSV files discovered: {len(csv_files)}"
+    )
+
+    for filename in csv_files:
+
         parts = filename.split("/")
 
         if len(parts) < 3:
             continue
 
         folder = parts[-2]
-        league_info = index.get(folder)
 
-        if not league_info:
+        if folder not in index:
+            print(
+                f"Competition folder not in index: {folder}"
+            )
             continue
 
+        matches = []
+
         with archive.open(filename) as raw:
+
             text = io.TextIOWrapper(
                 raw,
                 encoding="utf-8-sig",
@@ -169,91 +239,144 @@ def load_match_results():
             )
 
             reader = csv.DictReader(text)
-            rows = []
 
             for row in reader:
                 try:
-                    match_date = row.get("date", "")
-                    home_goals = int(row["ft_home"])
-                    away_goals = int(row["ft_away"])
+                    match_date = row.get("date", "").strip()
 
-                    if not match_date:
+                    home = row.get("home", "").strip()
+                    away = row.get("away", "").strip()
+
+                    home_goals = row.get("ft_home", "").strip()
+                    away_goals = row.get("ft_away", "").strip()
+
+                    if not all([
+                        match_date,
+                        home,
+                        away,
+                        home_goals,
+                        away_goals
+                    ]):
                         continue
 
-                    rows.append({
+                    datetime.strptime(
+                        match_date,
+                        "%Y-%m-%d"
+                    )
+
+                    matches.append({
                         "date": match_date,
-                        "home": row["home"],
-                        "away": row["away"],
-                        "home_goals": home_goals,
-                        "away_goals": away_goals
+                        "home": home,
+                        "away": away,
+                        "home_goals": int(home_goals),
+                        "away_goals": int(away_goals)
                     })
 
-                except (ValueError, TypeError, KeyError):
+                except (
+                    ValueError,
+                    TypeError,
+                    KeyError
+                ):
                     continue
 
-        if rows:
+        if matches:
             results[folder] = {
-                "league": league_info["name"],
-                "country": league_info["country"],
-                "matches": rows
+                "league": index[folder]["league"],
+                "country": index[folder]["country"],
+                "matches": matches
             }
 
-    print(
-        f"Loaded results from {len(results)} competitions."
+            print(
+                f"Loaded {len(matches)} results: "
+                f"{index[folder]['league']}"
+            )
+
+    total_matches = sum(
+        len(item["matches"])
+        for item in results.values()
     )
+
+    print(
+        f"COMPETITIONS WITH RESULTS: {len(results)}"
+    )
+
+    print(
+        f"TOTAL COMPLETED MATCHES: {total_matches}"
+    )
+
+    if not results:
+        raise RuntimeError(
+            "No current-season results were loaded. "
+            "Check ZIP file structure and season code."
+        )
 
     return results
 
 
-# --------------------------------------------------
-# MATCH FIXTURE COMPETITION TO DATASET
-# --------------------------------------------------
+# ==================================================
+# MATCH COMPETITION
+# ==================================================
 
 def find_competition(fixture, dataset):
-    league = fixture.get("league", {})
-    wanted_league = normalize_name(league.get("name", ""))
-    wanted_country = normalize_name(league.get("country", ""))
+
+    league_info = fixture.get("league", {})
+
+    wanted_league = normalize_name(
+        league_info.get("name", "")
+    )
+
+    wanted_country = normalize_name(
+        league_info.get("country", "")
+    )
 
     candidates = []
 
     for folder, data in dataset.items():
-        if normalize_name(data["league"]) != wanted_league:
-            continue
 
-        country = normalize_name(data["country"])
+        actual_league = normalize_name(
+            data["league"]
+        )
 
-        candidates.append((folder, country))
+        actual_country = normalize_name(
+            data["country"]
+        )
+
+        if actual_league == wanted_league:
+            candidates.append({
+                "folder": folder,
+                "country": actual_country
+            })
 
     if not candidates:
         return None
 
-    # Prefer an exact country match.
-    country_matches = [
-        folder for folder, country in candidates
-        if country == wanted_country
+    exact_country = [
+        item["folder"]
+        for item in candidates
+        if item["country"] == wanted_country
     ]
 
-    if len(country_matches) == 1:
-        return country_matches[0]
+    if len(exact_country) == 1:
+        return exact_country[0]
 
-    # If the league name is unique, use it.
     if len(candidates) == 1:
-        return candidates[0][0]
+        return candidates[0]["folder"]
 
-    # Ambiguous competitions are skipped.
     return None
 
 
-# --------------------------------------------------
-# MATCH TEAM NAMES SAFELY
-# --------------------------------------------------
+# ==================================================
+# MATCH TEAM NAMES
+# ==================================================
 
-def match_team_name(wanted, available_names):
-    wanted_key = normalize_name(wanted)
+def find_team(wanted_name, available_names):
+
+    wanted = normalize_name(wanted_name)
 
     exact = [
-        name for name in available_names
-        if normalize_name(name) == wanted_key
+        name
+        for name in available_names
+        if normalize_name(name) == wanted
     ]
 
     if len(exact) == 1:
@@ -262,89 +385,96 @@ def match_team_name(wanted, available_names):
     if len(exact) > 1:
         return None
 
-    # Allow only very close spelling matches.
-    scored = []
+    matches = []
 
     for name in available_names:
+
+        candidate = normalize_name(name)
+
         score = SequenceMatcher(
             None,
-            wanted_key,
-            normalize_name(name)
+            wanted,
+            candidate
         ).ratio()
 
         if score >= 0.94:
-            scored.append((score, name))
+            matches.append((score, name))
 
-    scored.sort(reverse=True)
+    matches.sort(
+        key=lambda item: item[0],
+        reverse=True
+    )
 
-    if not scored:
+    if not matches:
         return None
 
     if (
-        len(scored) > 1
-        and scored[0][0] - scored[1][0] < 0.03
+        len(matches) > 1
+        and matches[0][0] - matches[1][0] < 0.03
     ):
         return None
 
-    return scored[0][1]
+    return matches[0][1]
 
 
-# --------------------------------------------------
-# CALCULATE LAST FIVE MATCHES
-# --------------------------------------------------
+# ==================================================
+# LAST FIVE MATCHES
+# ==================================================
 
 def team_form(team_name, matches, today):
-    all_names = set()
+
+    names = set()
 
     for match in matches:
-        all_names.add(match["home"])
-        all_names.add(match["away"])
+        names.add(match["home"])
+        names.add(match["away"])
 
-    matched_name = match_team_name(
+    matched_name = find_team(
         team_name,
-        all_names
+        names
     )
 
     if not matched_name:
         return None
 
-    form_matches = []
+    team_key = normalize_name(matched_name)
+
+    recent_matches = []
 
     for match in matches:
+
         if match["date"] > today:
             continue
 
         if (
-            normalize_name(match["home"])
-            == normalize_name(matched_name)
-            or normalize_name(match["away"])
-            == normalize_name(matched_name)
+            normalize_name(match["home"]) == team_key
+            or normalize_name(match["away"]) == team_key
         ):
-            form_matches.append(match)
+            recent_matches.append(match)
 
-    form_matches.sort(
+    recent_matches.sort(
         key=lambda item: item["date"],
         reverse=True
     )
 
-    recent = form_matches[:5]
+    recent_matches = recent_matches[:5]
 
-    # Require five actual completed matches.
-    if len(recent) < 5:
+    if len(recent_matches) < 5:
         return None
 
     goals_for = 0
     goals_against = 0
 
-    for match in recent:
+    for match in recent_matches:
+
         is_home = (
-            normalize_name(match["home"])
-            == normalize_name(matched_name)
+            normalize_name(match["home"]) == team_key
         )
 
         if is_home:
             goals_for += match["home_goals"]
             goals_against += match["away_goals"]
+
         else:
             goals_for += match["away_goals"]
             goals_against += match["home_goals"]
@@ -357,62 +487,78 @@ def team_form(team_name, matches, today):
     }
 
 
-# --------------------------------------------------
-# GOAL PROBABILITY MODEL
-# --------------------------------------------------
+# ==================================================
+# POISSON PROBABILITY MODEL
+# ==================================================
 
-def poisson(lam, k):
+def poisson(lam, goals):
+
     return (
         math.exp(-lam)
-        * (lam ** k)
-        / math.factorial(k)
+        * (lam ** goals)
+        / math.factorial(goals)
     )
 
 
-def goal_probs(home_xg, away_xg):
-    home_probabilities = [
-        poisson(home_xg, i) for i in range(9)
+def calculate_probabilities(home_xg, away_xg):
+
+    home_distribution = [
+        poisson(home_xg, i)
+        for i in range(9)
     ]
 
-    away_probabilities = [
-        poisson(away_xg, i) for i in range(9)
+    away_distribution = [
+        poisson(away_xg, i)
+        for i in range(9)
     ]
 
-    home = draw = away = 0.0
-    over15 = over25 = over35 = btts = 0.0
+    home_win = 0
+    draw = 0
+    away_win = 0
 
-    for h in range(9):
-        for a in range(9):
+    over15 = 0
+    over25 = 0
+    over35 = 0
+    btts = 0
+
+    for home_goals in range(9):
+
+        for away_goals in range(9):
+
             probability = (
-                home_probabilities[h]
-                * away_probabilities[a]
+                home_distribution[home_goals]
+                * away_distribution[away_goals]
             )
 
-            if h > a:
-                home += probability
-            elif h == a:
-                draw += probability
-            else:
-                away += probability
+            if home_goals > away_goals:
+                home_win += probability
 
-            if h + a >= 2:
+            elif home_goals == away_goals:
+                draw += probability
+
+            else:
+                away_win += probability
+
+            total_goals = home_goals + away_goals
+
+            if total_goals >= 2:
                 over15 += probability
 
-            if h + a >= 3:
+            if total_goals >= 3:
                 over25 += probability
 
-            if h + a >= 4:
+            if total_goals >= 4:
                 over35 += probability
 
-            if h > 0 and a > 0:
+            if home_goals > 0 and away_goals > 0:
                 btts += probability
 
     return {
-        "Home win": home,
+        "Home win": home_win,
         "Draw": draw,
-        "Away win": away,
-        "Home or Draw (1X)": home + draw,
-        "Away or Draw (X2)": away + draw,
+        "Away win": away_win,
+        "Home or Draw (1X)": home_win + draw,
+        "Away or Draw (X2)": away_win + draw,
         "Over 1.5 goals": over15,
         "Under 3.5 goals": 1 - over35,
         "Over 2.5 goals": over25,
@@ -422,91 +568,113 @@ def goal_probs(home_xg, away_xg):
     }
 
 
-# --------------------------------------------------
-# MAIN ANALYSIS
-# --------------------------------------------------
+# ==================================================
+# MAIN PROGRAM
+# ==================================================
 
 def main():
-    now = datetime.now(ZoneInfo(TZ))
+
+    now = datetime.now(
+        ZoneInfo(TIMEZONE)
+    )
+
     today = now.strftime("%Y-%m-%d")
 
     print("=" * 55)
     print("BONAFIDE AI FOOTBALL ANALYSIS")
-    print(f"Analysis date: {today}")
+    print(f"Date: {today}")
     print("=" * 55)
 
-    # Step 1: Get today's fixtures from API-Football.
-    fixtures = api_get(
-        "fixtures",
-        {
-            "date": today,
-            "timezone": TZ
-        }
-    )
+    # 1. Download fixtures.
+    all_fixtures = get_fixtures(today)
 
     fixtures = [
-        fixture for fixture in fixtures
+        fixture
+        for fixture in all_fixtures
         if fixture.get("fixture", {})
         .get("status", {})
         .get("short") in {"NS", "TBD"}
     ]
 
-    print(f"Upcoming fixtures found: {len(fixtures)}")
+    print(
+        f"Upcoming fixtures found: {len(fixtures)}"
+    )
 
-    # Step 2: Download the free current-season dataset.
-    dataset = load_match_results()
+    # 2. Load competition index.
+    index = load_league_index()
 
-    # Step 3: Analyze up to 20 fixtures.
-    fixtures_to_analyze = fixtures[:MAX_FIXTURES]
+    # 3. Load results.
+    dataset = load_results(index)
 
-    forms_checked = 0
+    # 4. Analyze fixtures.
+    selected_fixtures = fixtures[:MAX_FIXTURES]
+
     picks = []
+
+    fixtures_with_form = 0
+    teams_form_checked = 0
     skipped = 0
 
-    for fixture in fixtures_to_analyze:
+    for fixture in selected_fixtures:
+
         home = fixture["teams"]["home"]
         away = fixture["teams"]["away"]
 
+        home_name = home["name"]
+        away_name = away["name"]
+
         league_name = fixture.get(
             "league", {}
-        ).get("name", "Competition")
+        ).get("name", "Unknown competition")
 
-        folder = find_competition(fixture, dataset)
+        folder = find_competition(
+            fixture,
+            dataset
+        )
 
         if not folder:
+
             print(
-                f"Skipping {home['name']} vs {away['name']}: "
-                f"competition not matched."
+                f"NO COMPETITION MATCH: "
+                f"{league_name}"
             )
+
             skipped += 1
             continue
 
         matches = dataset[folder]["matches"]
 
         home_form = team_form(
-            home["name"], matches, today
+            home_name,
+            matches,
+            today
         )
 
         away_form = team_form(
-            away["name"], matches, today
+            away_name,
+            matches,
+            today
         )
 
         if not home_form or not away_form:
+
             print(
-                f"Skipping {home['name']} vs {away['name']}: "
-                "five-match form unavailable."
+                f"NO FIVE-MATCH FORM: "
+                f"{home_name} vs {away_name}"
             )
+
             skipped += 1
             continue
 
-        forms_checked += 2
+        teams_form_checked += 2
+        fixtures_with_form += 1
 
         print(
-            f"Form retrieved: {home['name']} "
-            f"and {away['name']}."
+            f"FORM SUCCESS: {home_name} "
+            f"vs {away_name}"
         )
 
-        # Expected goals based on last five matches.
+        # Expected goals.
         home_xg = max(
             0.2,
             min(
@@ -525,7 +693,7 @@ def main():
             )
         )
 
-        probabilities = goal_probs(
+        probabilities = calculate_probabilities(
             home_xg,
             away_xg
         )
@@ -535,24 +703,22 @@ def main():
             key=lambda item: item[1]
         )
 
-        # Do not force weak predictions.
-        if probability < 0.62:
+        if probability < MIN_CONFIDENCE:
             continue
-
-        kickoff = fixture["fixture"]["date"]
 
         picks.append({
             "fixture_id": fixture["fixture"]["id"],
-            "home": home["name"],
-            "away": away["name"],
+            "home": home_name,
+            "away": away_name,
             "league": league_name,
             "country": fixture.get(
                 "league", {}
             ).get("country", ""),
-            "kickoff": kickoff,
+            "kickoff": fixture["fixture"]["date"],
             "market": market,
             "probability": round(
-                probability * 100, 1
+                probability * 100,
+                1
             ),
             "odds": "Not available",
             "all_probabilities": {
@@ -568,14 +734,14 @@ def main():
                 "2026/27 matches"
             ),
             "reason": (
-                f"Estimated goals: {home_xg:.2f} "
-                f"for {home['name']} and "
-                f"{away_xg:.2f} for {away['name']}. "
-                "Based on recent scoring and conceding rates."
+                f"Expected goals: {home_xg:.2f} "
+                f"for {home_name} and {away_xg:.2f} "
+                f"for {away_name}. Based on recent "
+                "scoring and conceding rates."
             )
         })
 
-    # Step 4: Rank and select the best three.
+    # 5. Rank predictions.
     picks.sort(
         key=lambda item: item["probability"],
         reverse=True
@@ -583,36 +749,62 @@ def main():
 
     picks = picks[:3]
 
-    # Step 5: Publish dashboard data.
+    # 6. Build dashboard data.
     payload = {
         "generated_at": now.isoformat(),
         "date": today,
-        "timezone": TZ,
+        "timezone": TIMEZONE,
+
         "fixtures_found": len(fixtures),
-        "fixtures_analyzed": len(fixtures_to_analyze),
-        "teams_form_checked": forms_checked,
+        "fixtures_analyzed": len(selected_fixtures),
+
+        # Include both names for dashboard compatibility.
+        "teams_checked": teams_form_checked,
+        "teams_form_checked": teams_form_checked,
+
+        "fixtures_with_form": fixtures_with_form,
+        "fixtures_skipped": skipped,
+
         "picks": picks,
+
         "notice": (
             "Probabilities are statistical model estimates, "
             "not guarantees. Recent results are supplied by "
             "open-matchday, updated daily, not live. "
-            "Coverage varies by competition. "
-            "Bookmaker odds are not currently supplied. "
-            "Source: open-matchday "
-            "(https://github.com/oladeeayo/open-matchday). "
+            "Competition coverage varies. Bookmaker odds "
+            "are not currently supplied. Source: "
+            "https://github.com/oladeeayo/open-matchday. "
             "For informational, non-commercial use."
         )
     }
 
-    os.makedirs("docs", exist_ok=True)
+    # 7. Save data.
+    os.makedirs(
+        "docs",
+        exist_ok=True
+    )
 
-    with open(OUT, "w", encoding="utf-8") as file:
-        json.dump(payload, file, indent=2)
+    with open(
+        OUTPUT_FILE,
+        "w",
+        encoding="utf-8"
+    ) as file:
 
+        json.dump(
+            payload,
+            file,
+            indent=2,
+            ensure_ascii=False
+        )
+
+    # 8. Final report.
     print("=" * 55)
-    print(f"Fixtures found: {len(fixtures)}")
-    print(f"Fixtures examined: {len(fixtures_to_analyze)}")
-    print(f"Teams with five-match form: {forms_checked}")
+    print("BONAFIDE AI ANALYSIS FINISHED")
+    print(f"Upcoming fixtures: {len(fixtures)}")
+    print(f"Fixtures examined: {len(selected_fixtures)}")
+    print(f"Competitions loaded: {len(dataset)}")
+    print(f"Teams with form: {teams_form_checked}")
+    print(f"Fixtures with form: {fixtures_with_form}")
     print(f"Fixtures skipped: {skipped}")
     print(f"Top picks published: {len(picks)}")
     print("=" * 55)
