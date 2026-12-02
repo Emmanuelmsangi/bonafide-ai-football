@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BONAFIDE AI — Football Predictor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141d32;--muted:#9eabc2;--line:#27334b;--green:#43d19e;--white:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#111a2d);color:var(--white);font:16px system-ui,Segoe UI,Arial}
+main{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1.5px}.status{color:var(--green);border:1px solid #286c59;border-radius:30px;padding:6px 12px;font-size:12px}
+h1{font-size:clamp(30px,6vw,48px);margin:32px 0 4px}.sub,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:24px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.rank{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}.teams{font-size:20px;font-weight:800;margin:12px 0}.market{font-weight:700}.prob{font-size:28px;color:var(--green);font-weight:900}.meta{font-size:13px;color:var(--muted);line-height:1.6}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:12px;margin-top:8px}
+button{background:#203a55;color:white;border:1px solid #365675;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}footer{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}a{color:#8bc7ff}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">⚽ BONAFIDE AI</div><div class="status">● DAILY ANALYSIS</div></div>
+<h1>Today's Top 3</h1><div class="sub" id="date">Loading today's report…</div>
+<div id="picks" class="grid"></div>
+<div class="panel" style="margin-top:18px"><strong>Analysis information</strong><p class="meta" id="info">Loading…</p><button onclick="loadData()">Refresh dashboard</button></div>
+<footer>Predictions are statistical estimates, not guarantees or financial advice. Odds are shown only when supplied by the data provider. Always verify current prices and team news with your bookmaker. BONAFIDE AI does not place bets.</footer>
+</main>
+<script>
+async function loadData(){
+ const root=document.getElementById('picks');
+ try{
+  const r=await fetch('./data.json?ts='+Date.now());
+  if(!r.ok) throw new Error('No report has been published yet. Run the workflow in GitHub Actions.');
+  const d=await r.json();
+  document.getElementById('date').textContent='Report for '+d.date+' · Generated '+new Date(d.generated_at).toLocaleString();
+  document.getElementById('info').textContent=`${d.fixtures_found} upcoming fixtures found · ${d.teams_form_checked} teams checked for recent form · ${d.notice}`;
+  if(!d.picks.length){root.innerHTML='<div class="card">No sufficiently strong picks were found today. The system will not force three weak selections.</div>';return;}
+  root.innerHTML=d.picks.map((p,i)=>`<article class="card">
+   <div class="rank">PICK 0${i+1} · ${p.league}</div>
+   <div class="teams">${p.home} <span class="muted">vs</span> ${p.away}</div>
+   <div class="market">${p.market}</div>
+   <div class="prob">${p.probability}%</div><div class="meta">Estimated probability · not a guarantee</div>
+   <div class="pill">Odds: ${p.odds}</div>
+   <p class="meta">${p.reason}</p><p class="meta">${p.data_quality}<br>Kickoff: ${new Date(p.kickoff).toLocaleString()}</p>
+  </article>`).join('');
+ }catch(e){root.innerHTML='<div class="card">'+e.message+'</div>';document.getElementById('info').textContent='Once the first GitHub Actions run succeeds, the report will appear here.';}
+}
+loadData();
+</script></body></html>
