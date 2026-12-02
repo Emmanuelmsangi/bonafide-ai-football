@@ -8,38 +8,72 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-
 API = "https://v3.football.api-sports.io"
 KEY = os.getenv("APISPORTS_KEY", "").strip()
 TZ = os.getenv("TIMEZONE", "America/Chicago")
 OUT = os.path.join("docs", "data.json")
 
-MAX_TEAM_REQUESTS = 40
+# Keep API usage within a conservative free-plan request rate.
+MAX_TEAM_REQUESTS = 20
+MIN_REQUEST_INTERVAL = 6.5
+MAX_RETRIES = 2
+
+_last_request_time = 0.0
+session = requests.Session()
 
 
 def api_get(endpoint, params):
+    global _last_request_time
+
     if not KEY:
         raise RuntimeError(
             "Missing APISPORTS_KEY. Add it under "
             "Settings -> Secrets and variables -> Actions."
         )
 
-    r = requests.get(
-        f"{API}/{endpoint}",
-        headers={"x-apisports-key": KEY},
-        params=params,
-        timeout=30
-    )
+    url = f"{API}/{endpoint}"
 
-    r.raise_for_status()
-    data = r.json()
+    for attempt in range(MAX_RETRIES + 1):
+        elapsed = time.monotonic() - _last_request_time
+        if elapsed < MIN_REQUEST_INTERVAL:
+            time.sleep(MIN_REQUEST_INTERVAL - elapsed)
 
-    if data.get("errors"):
-        raise RuntimeError(f"API error: {data['errors']}")
+        try:
+            response = session.get(
+                url,
+                headers={"x-apisports-key": KEY},
+                params=params,
+                timeout=40
+            )
+            _last_request_time = time.monotonic()
 
-    time.sleep(0.16)
+            if response.status_code == 429:
+                if attempt < MAX_RETRIES:
+                    wait = 65 * (attempt + 1)
+                    print(
+                        f"API rate limit reached. "
+                        f"Waiting {wait} seconds before retry."
+                    )
+                    time.sleep(wait)
+                    continue
 
-    return data.get("response", [])
+            response.raise_for_status()
+            data = response.json()
+
+            if data.get("errors"):
+                raise RuntimeError(
+                    f"API error: {data['errors']}"
+                )
+
+            return data.get("response", [])
+
+        except requests.RequestException:
+            if attempt < MAX_RETRIES:
+                time.sleep(10 * (attempt + 1))
+                continue
+            raise
+
+    return []
 
 
 def poisson(lam, k):
@@ -50,7 +84,7 @@ def goal_probs(home_xg, away_xg):
     hp = [poisson(home_xg, i) for i in range(9)]
     ap = [poisson(away_xg, i) for i in range(9)]
 
-    home, draw, away = 0.0, 0.0, 0.0
+    home = draw = away = 0.0
     over15 = over25 = over35 = btts = 0.0
 
     for h in range(9):
@@ -99,24 +133,25 @@ def finished(row):
     )
 
 
-def team_form(team_id, end_date):
-    # Use a date range instead of the restricted "last" parameter.
-    # This works around the API-Football free-plan limitation.
+def team_form(team_id, end_date, season):
+    """Retrieve a team's five most recent completed matches."""
 
     end = datetime.strptime(end_date, "%Y-%m-%d")
-    start_date = (end - timedelta(days=120)).strftime("%Y-%m-%d")
+    start_date = (
+        end - timedelta(days=120)
+    ).strftime("%Y-%m-%d")
 
     rows = api_get(
         "fixtures",
         {
             "team": team_id,
+            "season": season,
             "from": start_date,
             "to": end_date,
             "timezone": TZ
         }
     )
 
-    # Newest completed matches first.
     rows = sorted(
         rows,
         key=lambda x: x.get("fixture", {}).get("date", ""),
@@ -130,28 +165,32 @@ def team_form(team_id, end_date):
         and x.get("goals", {}).get("away") is not None
     ]
 
-    gf, ga, count = 0, 0, 0
+    gf = 0
+    ga = 0
+    count = 0
 
-    for x in rows[:5]:
-        home_side = x["teams"]["home"]["id"] == team_id
+    for match in rows[:5]:
+        home_side = (
+            match["teams"]["home"]["id"] == team_id
+        )
 
         own = (
-            x["goals"]["home"]
+            match["goals"]["home"]
             if home_side
-            else x["goals"]["away"]
+            else match["goals"]["away"]
         )
 
         against = (
-            x["goals"]["away"]
+            match["goals"]["away"]
             if home_side
-            else x["goals"]["home"]
+            else match["goals"]["home"]
         )
 
         gf += own
         ga += against
         count += 1
 
-    if not count:
+    if count == 0:
         return None
 
     return {
@@ -164,8 +203,8 @@ def team_form(team_id, end_date):
 def fetch_odds(date):
     try:
         return api_get("odds", {"date": date, "page": 1})
-    except Exception as e:
-        print(f"Could not fetch odds: {e}")
+    except Exception as error:
+        print(f"Could not fetch odds: {error}")
         return []
 
 
@@ -186,7 +225,6 @@ def odds_for_fixture(odds_rows, fixture_id):
                     ).lower()
 
                     odd = value.get("odd")
-
                     if not odd:
                         continue
 
@@ -221,7 +259,6 @@ def odds_for_fixture(odds_rows, fixture_id):
                             if label in {"yes", "no"}
                             else None
                         )
-
                     else:
                         key = None
 
@@ -232,7 +269,6 @@ def odds_for_fixture(odds_rows, fixture_id):
                                 or float(odd) > float(found[key])
                             ):
                                 found[key] = str(odd)
-
                         except (TypeError, ValueError):
                             found.setdefault(key, str(odd))
 
@@ -243,7 +279,9 @@ def main():
     now = datetime.now(ZoneInfo(TZ))
     date = now.strftime("%Y-%m-%d")
 
-    print(f"Starting BONAFIDE AI Football Analysis: {date}")
+    print(
+        f"Starting BONAFIDE AI Football Analysis: {date}"
+    )
 
     # Get today's fixtures.
     fixtures = api_get(
@@ -261,99 +299,114 @@ def main():
         .get("short") in {"NS", "TBD"}
     ]
 
-    # Retrieve available bookmaker odds.
-    odds_rows = fetch_odds(date)
+    print(f"Found {len(fixtures)} upcoming fixtures.")
 
-    # Analyze up to 20 upcoming fixtures.
+    # Analyze a maximum of 20 fixtures.
     fixtures_to_analyze = fixtures[:20]
 
-    # Collect unique team IDs.
-    team_ids = []
+    # Retrieve bookmaker odds once.
+    odds_rows = fetch_odds(date)
 
-    for f in fixtures_to_analyze:
+    # Collect team IDs and their competition seasons.
+    team_seasons = {}
+
+    for fixture in fixtures_to_analyze:
+        season = fixture.get("league", {}).get("season")
+
+        if not season:
+            continue
+
         for side in ("home", "away"):
-            tid = f.get("teams", {}).get(side, {}).get("id")
+            team = fixture.get("teams", {}).get(side, {})
+            team_id = team.get("id")
 
-            if tid and tid not in team_ids:
-                team_ids.append(tid)
+            if team_id:
+                team_seasons.setdefault(team_id, season)
 
-    team_ids = team_ids[:MAX_TEAM_REQUESTS]
+    team_ids = list(team_seasons.keys())[:MAX_TEAM_REQUESTS]
 
-    # Retrieve each team's five most recent completed matches.
+    # Retrieve each team's recent form.
     forms = {}
 
-    for tid in team_ids:
-        try:
-            forms[tid] = team_form(tid, date)
+    for team_id in team_ids:
+        season = team_seasons[team_id]
 
-            if forms[tid]:
+        try:
+            form = team_form(team_id, date, season)
+            forms[team_id] = form
+
+            if form:
                 print(
-                    f"Team {tid}: "
-                    f"{forms[tid]['played']} matches retrieved."
+                    f"Team {team_id}: "
+                    f"{form['played']} recent matches retrieved."
                 )
             else:
-                print(f"No recent completed matches for team {tid}.")
+                print(
+                    f"No recent completed matches for team {team_id}."
+                )
 
-        except Exception as e:
+        except Exception as error:
             print(
-                f"Could not fetch recent form for team {tid}: {e}"
+                f"Could not fetch recent form for team "
+                f"{team_id}: {error}"
             )
 
     picks = []
 
-    # Analyze each fixture.
-    for f in fixtures_to_analyze:
-        home = f["teams"]["home"]
-        away = f["teams"]["away"]
+    # Analyze fixtures with recent form for both teams.
+    for fixture in fixtures_to_analyze:
+        home = fixture["teams"]["home"]
+        away = fixture["teams"]["away"]
 
-        hf = forms.get(home["id"])
-        af = forms.get(away["id"])
+        home_form = forms.get(home["id"])
+        away_form = forms.get(away["id"])
 
-        # Require recent form for both teams.
-        if not hf or not af:
+        if not home_form or not away_form:
             continue
 
-        # Expected goals calculation.
-        hxg = max(
+        # Estimate expected goals.
+        home_xg = max(
             0.2,
-            min(3.5, 0.6 * hf["gf"] + 0.4 * af["ga"])
+            min(
+                3.5,
+                0.6 * home_form["gf"]
+                + 0.4 * away_form["ga"]
+            )
         )
 
-        axg = max(
+        away_xg = max(
             0.2,
-            min(3.5, 0.6 * af["gf"] + 0.4 * hf["ga"])
+            min(
+                3.5,
+                0.6 * away_form["gf"]
+                + 0.4 * home_form["ga"]
+            )
         )
 
-        data_quality = "Both teams' last five finished matches"
-
-        # Calculate probability for all supported markets.
-        probs = goal_probs(hxg, axg)
+        probabilities = goal_probs(home_xg, away_xg)
 
         market, probability = max(
-            probs.items(),
-            key=lambda kv: kv[1]
+            probabilities.items(),
+            key=lambda item: item[1]
         )
 
-        # Avoid publishing predictions below 62%.
+        # Only publish selections with at least 62% probability.
         if probability < 0.62:
             continue
 
-        fixture_id = f["fixture"]["id"]
-        kickoff = f["fixture"]["date"]
+        fixture_id = fixture["fixture"]["id"]
+        kickoff = fixture["fixture"]["date"]
 
-        odds = odds_for_fixture(
-            odds_rows,
-            fixture_id
-        )
+        odds = odds_for_fixture(odds_rows, fixture_id)
 
         picks.append({
             "fixture_id": fixture_id,
             "home": home["name"],
             "away": away["name"],
-            "league": f.get("league", {}).get(
+            "league": fixture.get("league", {}).get(
                 "name", "Competition"
             ),
-            "country": f.get("league", {}).get(
+            "country": fixture.get("league", {}).get(
                 "country", ""
             ),
             "kickoff": kickoff,
@@ -361,28 +414,30 @@ def main():
             "probability": round(probability * 100, 1),
             "odds": odds.get(market, "Not available"),
             "all_probabilities": {
-                k: round(v * 100, 1)
-                for k, v in probs.items()
+                key: round(value * 100, 1)
+                for key, value in probabilities.items()
             },
             "expected_goals": {
-                "home": round(hxg, 2),
-                "away": round(axg, 2)
+                "home": round(home_xg, 2),
+                "away": round(away_xg, 2)
             },
-            "data_quality": data_quality,
-            "reason": (
-                f"Model estimate based on recent "
-                f"scoring/conceding rates; expected goals "
-                f"{hxg:.2f}–{axg:.2f}."
+            "data_quality": (
+                "Both teams' last five finished matches"
             ),
+            "reason": (
+                f"Model estimate based on recent scoring "
+                f"and conceding rates; expected goals "
+                f"{home_xg:.2f}–{away_xg:.2f}."
+            )
         })
 
-    # Rank predictions by probability.
+    # Rank selections by estimated probability.
     picks.sort(
-        key=lambda x: x["probability"],
+        key=lambda item: item["probability"],
         reverse=True
     )
 
-    # Publish the top three predictions.
+    # Publish no more than three selections.
     picks = picks[:3]
 
     payload = {
@@ -400,11 +455,15 @@ def main():
         )
     }
 
-    # Save dashboard data.
+    # Save data for the website.
     os.makedirs("docs", exist_ok=True)
 
-    with open(OUT, "w", encoding="utf-8") as fp:
-        json.dump(payload, fp, indent=2)
+    with open(OUT, "w", encoding="utf-8") as file:
+        json.dump(payload, file, indent=2)
+
+    print(
+        f"Teams checked: {len(forms)}"
+    )
 
     print(
         f"Published {len(picks)} picks "
