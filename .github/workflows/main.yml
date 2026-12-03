@@ -1,6 +1,13 @@
 name: BONAFIDE AI Daily Football Analysis
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'analyze.py'
+      - 'docs/index.html'
+      - '.github/workflows/main.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 13 * * *'
