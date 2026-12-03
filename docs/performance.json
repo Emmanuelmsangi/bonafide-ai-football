@@ -1,0 +1,90 @@
+{
+  "updated_at": "2026-12-03T04:58:33.732459-06:00",
+  "summary": {
+    "total_predictions": 3,
+    "settled_predictions": 0,
+    "pending": 3,
+    "won": 0,
+    "lost": 0,
+    "void": 0,
+    "hit_rate": null,
+    "brier_score": null,
+    "by_market": [
+      {
+        "market": "Over 1.5 goals",
+        "total": 2,
+        "settled": 0,
+        "won": 0,
+        "lost": 0,
+        "hit_rate": null
+      },
+      {
+        "market": "Home or Draw (1X)",
+        "total": 1,
+        "settled": 0,
+        "won": 0,
+        "lost": 0,
+        "hit_rate": null
+      }
+    ]
+  },
+  "predictions": [
+    {
+      "fixture_id": "1648692",
+      "date": "2026-12-03",
+      "created_at": "2026-12-03T04:58:33.732459-06:00",
+      "kickoff": "2026-12-03T13:00:00-06:00",
+      "home": "Lyngby",
+      "away": "FC Nordsjaelland",
+      "league": "DBU Pokalen",
+      "market": "Over 1.5 goals",
+      "probability": 91.4,
+      "expected_goals": {
+        "home": 1.4,
+        "away": 2.68
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1648193",
+      "date": "2026-12-03",
+      "created_at": "2026-12-03T04:58:33.732459-06:00",
+      "kickoff": "2026-12-03T11:45:00-06:00",
+      "home": "Emmen",
+      "away": "Utrecht",
+      "league": "KNVB Beker",
+      "market": "Over 1.5 goals",
+      "probability": 89.3,
+      "expected_goals": {
+        "home": 1.52,
+        "away": 2.28
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1557995",
+      "date": "2026-12-03",
+      "created_at": "2026-12-03T04:58:33.732459-06:00",
+      "kickoff": "2026-12-03T10:30:00-06:00",
+      "home": "Celje",
+      "away": "Radomlje",
+      "league": "1. SNL",
+      "market": "Home or Draw (1X)",
+      "probability": 91.1,
+      "expected_goals": {
+        "home": 2.16,
+        "away": 0.6
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    }
+  ]
+}
