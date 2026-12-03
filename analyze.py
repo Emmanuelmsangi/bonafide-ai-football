@@ -929,7 +929,7 @@ def calculate_probabilities(home_xg, away_xg):
 
 PERFORMANCE_FILE = "docs/performance.json"
 MAX_RESULT_LOOKUPS_PER_RUN = 20
-FINAL_FIXTURE_STATUSES = {"FT", "AET", "PEN", "AWD", "WO"}
+FINAL_FIXTURE_STATUSES = {"FT", "AET", "PEN"}
 
 
 def get_fixture_result(fixture_id):
@@ -1182,7 +1182,7 @@ def update_performance_tracker(new_picks, now):
         fixture_status = result.get("status", "")
         item["fixture_status"] = fixture_status
 
-        if fixture_status in {"CANC", "ABD"}:
+        if fixture_status in {"CANC", "ABD", "AWD", "WO"}:
             item["status"] = "VOID"
             item["settled_at"] = now.isoformat()
             continue
