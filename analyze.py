@@ -929,7 +929,7 @@ def calculate_probabilities(home_xg, away_xg):
 
 PERFORMANCE_FILE = "docs/performance.json"
 MAX_RESULT_LOOKUPS_PER_RUN = 20
-FINAL_FIXTURE_STATUSES = {"FT", "AET", "PEN"}
+FINAL_FIXTURE_STATUSES = {"FT"}
 
 
 def get_fixture_result(fixture_id):
@@ -1105,24 +1105,30 @@ def update_performance_tracker(new_picks, now):
                 f"starting a fresh history: {error}"
             )
 
-    known_keys = {
-        (
-            str(item.get("fixture_id", "")),
-            str(item.get("date", ""))
-        )
+    known_by_fixture = {
+        str(item.get("fixture_id", "")): item
         for item in predictions
+        if item.get("fixture_id") is not None
     }
 
-    # Re-runs on the same day will not duplicate a fixture prediction.
+    # Re-runs do not duplicate fixture IDs. If a pending fixture is
+    # rescheduled, refresh its kickoff date without changing its original
+    # market/probability or publication timestamp.
     for pick in new_picks:
         fixture_id = str(pick.get("fixture_id", ""))
         date = str(pick.get("kickoff", ""))[:10]
-        key = (fixture_id, date)
 
-        if not fixture_id or key in known_keys:
+        if not fixture_id:
             continue
 
-        predictions.append({
+        existing = known_by_fixture.get(fixture_id)
+        if existing:
+            if existing.get("status") == "PENDING":
+                existing["kickoff"] = pick.get("kickoff")
+                existing["date"] = date
+            continue
+
+        record = {
             "fixture_id": fixture_id,
             "date": date,
             "created_at": now.isoformat(),
@@ -1137,8 +1143,9 @@ def update_performance_tracker(new_picks, now):
             "actual_score": None,
             "fixture_status": None,
             "settled_at": None
-        })
-        known_keys.add(key)
+        }
+        predictions.append(record)
+        known_by_fixture[fixture_id] = record
 
     # Process oldest pending fixtures first, with a request cap to
     # keep daily use of the football API within reasonable limits.
@@ -1182,7 +1189,7 @@ def update_performance_tracker(new_picks, now):
         fixture_status = result.get("status", "")
         item["fixture_status"] = fixture_status
 
-        if fixture_status in {"CANC", "ABD", "AWD", "WO"}:
+        if fixture_status in {"CANC", "ABD", "AWD", "WO", "AET", "PEN"}:
             item["status"] = "VOID"
             item["settled_at"] = now.isoformat()
             continue
