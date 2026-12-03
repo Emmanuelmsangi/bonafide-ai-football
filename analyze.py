@@ -16,8 +16,7 @@ import requests
 
 
 # ============================================================
-# BONAFIDE AI - FOOTBALL PREDICTION SYSTEM
-# IMPROVED COMPETITION AND TEAM MATCHING
+# BONAFIDE AI - CROSS-COMPETITION FOOTBALL ANALYSIS
 # ============================================================
 
 API_URL = "https://v3.football.api-sports.io"
@@ -40,14 +39,12 @@ DATA_ZIP_URL = (
 
 MIN_PROBABILITY = 62.0
 MAX_FIXTURES = 500
+REQUIRED_FORM_MATCHES = 5
 
 HEADERS = {
-    "User-Agent": "BONAFIDE-AI-Football-Predictor/1.0"
+    "User-Agent": "BONAFIDE-AI-Football-Predictor/2.0"
 }
 
-# Generic names are not safe to match by themselves.
-# More specific names may still be matched using country
-# and a unique, high-confidence competition match.
 GENERIC_COMPETITIONS = {
     "cup",
     "league",
@@ -55,8 +52,6 @@ GENERIC_COMPETITIONS = {
     "divisions"
 }
 
-# Removed only when comparing team names.
-# Original team names are preserved in dashboard output.
 CLUB_WORDS = {
     "fc", "cf", "sc", "afc", "ac", "as",
     "fk", "kf", "sk", "sv", "club",
@@ -65,7 +60,7 @@ CLUB_WORDS = {
 
 
 # ============================================================
-# HTTP DOWNLOAD
+# DOWNLOAD
 # ============================================================
 
 def download(url, timeout=120):
@@ -82,7 +77,7 @@ def download(url, timeout=120):
 
 
 # ============================================================
-# API-FOOTBALL
+# API-FOOTBALL FIXTURES
 # ============================================================
 
 def get_today_fixtures(date):
@@ -112,11 +107,9 @@ def get_today_fixtures(date):
             f"API-Football error: {data['errors']}"
         )
 
-    fixtures = data.get("response", [])
-
     return [
         fixture
-        for fixture in fixtures
+        for fixture in data.get("response", [])
         if fixture.get("fixture", {})
         .get("status", {})
         .get("short") in {"NS", "TBD"}
@@ -124,7 +117,7 @@ def get_today_fixtures(date):
 
 
 # ============================================================
-# TEXT NORMALIZATION
+# NORMALIZATION AND MATCHING
 # ============================================================
 
 def normalize(value):
@@ -175,36 +168,61 @@ def token_similarity(first, second):
     )
 
 
-def competition_similarity(first, second):
+def team_similarity(first, second):
 
-    first_normalized = normalize(first)
-    second_normalized = normalize(second)
+    first = team_compare_name(first)
+    second = team_compare_name(second)
 
-    if not first_normalized or not second_normalized:
+    if not first or not second:
         return 0.0
 
-    if first_normalized == second_normalized:
+    if first == second:
         return 1.0
 
     sequence_score = difflib.SequenceMatcher(
         None,
-        first_normalized,
-        second_normalized
+        first,
+        second
     ).ratio()
 
     token_score = token_similarity(
-        first_normalized,
-        second_normalized
+        first,
+        second
     )
 
-    first_tokens = set(first_normalized.split())
-    second_tokens = set(second_normalized.split())
+    return max(
+        sequence_score,
+        token_score
+    )
+
+
+def competition_similarity(first, second):
+
+    first = normalize(first)
+    second = normalize(second)
+
+    if not first or not second:
+        return 0.0
+
+    if first == second:
+        return 1.0
+
+    sequence_score = difflib.SequenceMatcher(
+        None,
+        first,
+        second
+    ).ratio()
+
+    token_score = token_similarity(
+        first,
+        second
+    )
+
+    first_tokens = set(first.split())
+    second_tokens = set(second.split())
 
     containment_score = 0.0
 
-    # A shorter competition name can be contained in a
-    # longer name, for example "Super League" and
-    # "Uzbekistan Super League".
     if (
         len(first_tokens) >= 2
         and len(second_tokens) >= 2
@@ -272,10 +290,10 @@ def load_league_index():
             "country": country
         })
 
-    unique = {}
-
-    for competition in competitions:
-        unique[competition["folder"]] = competition
+    unique = {
+        item["folder"]: item
+        for item in competitions
+    }
 
     competitions = list(unique.values())
 
@@ -284,9 +302,6 @@ def load_league_index():
     )
 
     if not competitions:
-
-        print(response.text[:1500])
-
         raise RuntimeError(
             "No competitions were found in LEAGUE_INDEX.md."
         )
@@ -295,7 +310,7 @@ def load_league_index():
 
 
 # ============================================================
-# DOWNLOAD AND READ COMPLETED MATCH RESULTS
+# LOAD COMPLETED MATCH RESULTS
 # ============================================================
 
 def load_results(competitions):
@@ -328,7 +343,9 @@ def load_results(competitions):
             and "/data/" in name
         ]
 
-        print(f"Results files discovered: {len(files)}")
+        print(
+            f"Results files discovered: {len(files)}"
+        )
 
         for filename in files:
 
@@ -348,21 +365,22 @@ def load_results(competitions):
 
                 with archive.open(filename) as file:
 
-                    text = io.TextIOWrapper(
+                    text_file = io.TextIOWrapper(
                         file,
                         encoding="utf-8-sig",
                         newline=""
                     )
 
-                    reader = csv.DictReader(text)
+                    reader = csv.DictReader(text_file)
 
                     for row in reader:
 
                         home = row.get("home")
                         away = row.get("away")
-                        date = row.get("date")
+                        match_date = row.get("date")
 
                         try:
+
                             home_goals = int(
                                 row.get("ft_home", "")
                             )
@@ -374,15 +392,18 @@ def load_results(competitions):
                         except (TypeError, ValueError):
                             continue
 
-                        if not home or not away or not date:
+                        if not home or not away or not match_date:
                             continue
 
                         rows.append({
-                            "date": date,
+                            "date": match_date,
                             "home": home.strip(),
                             "away": away.strip(),
                             "home_goals": home_goals,
-                            "away_goals": away_goals
+                            "away_goals": away_goals,
+                            "folder": folder,
+                            "country": index_by_folder[folder]["country"],
+                            "league": index_by_folder[folder]["league"]
                         })
 
             except Exception as error:
@@ -421,7 +442,76 @@ def load_results(competitions):
 
 
 # ============================================================
-# IMPROVED COMPETITION MATCHING
+# BUILD CROSS-COMPETITION HISTORY POOLS
+# ============================================================
+
+def build_history_pools(results_by_folder):
+
+    country_pool = {}
+    global_pool = []
+
+    for rows in results_by_folder.values():
+
+        for row in rows:
+
+            country_key = normalize(row["country"])
+
+            country_pool.setdefault(
+                country_key,
+                []
+            ).append(row)
+
+            global_pool.append(row)
+
+    # Remove duplicate match rows. A match can appear in
+    # more than one competition or source file.
+    def deduplicate(rows):
+
+        unique = {}
+
+        for row in rows:
+
+            key = (
+                row["date"],
+                normalize(row["home"]),
+                normalize(row["away"]),
+                row["home_goals"],
+                row["away_goals"]
+            )
+
+            unique[key] = row
+
+        result = list(unique.values())
+
+        result.sort(
+            key=lambda item: item["date"],
+            reverse=True
+        )
+
+        return result
+
+    for country in list(country_pool.keys()):
+
+        country_pool[country] = deduplicate(
+            country_pool[country]
+        )
+
+    global_pool = deduplicate(global_pool)
+
+    print(
+        f"Country history pools built: {len(country_pool)}"
+    )
+
+    print(
+        f"Unique historical matches in global pool: "
+        f"{len(global_pool)}"
+    )
+
+    return country_pool, global_pool
+
+
+# ============================================================
+# COMPETITION MATCHING
 # ============================================================
 
 def find_competition(api_league, competitions):
@@ -432,8 +522,7 @@ def find_competition(api_league, competitions):
         api_league.get("country", "")
     )
 
-    # First attempt: exact league and country.
-    exact_matches = [
+    exact = [
         competition
         for competition in competitions
         if normalize(competition["league"])
@@ -442,18 +531,15 @@ def find_competition(api_league, competitions):
         == country_name
     ]
 
-    if len(exact_matches) == 1:
-        return exact_matches[0], "EXACT"
+    if len(exact) == 1:
+        return exact[0], "EXACT"
 
-    if len(exact_matches) > 1:
+    if len(exact) > 1:
         return None, "AMBIGUOUS_EXACT"
 
-    # A single generic word such as "Cup" is not enough
-    # information to identify a competition safely.
     if normalize(league_name) in GENERIC_COMPETITIONS:
         return None, "GENERIC_COMPETITION_NAME"
 
-    # Fuzzy matches must be from the same country.
     same_country = [
         competition
         for competition in competitions
@@ -493,12 +579,9 @@ def find_competition(api_league, competitions):
         else 0.0
     )
 
-    # Require a strong match.
     if best_score < 0.78:
         return None, "NO_CONFIDENT_COMPETITION_MATCH"
 
-    # Reject uncertain matches where two candidates
-    # have almost the same score.
     if (
         len(scored) > 1
         and best_score - second_score < 0.08
@@ -508,52 +591,16 @@ def find_competition(api_league, competitions):
     return best_competition, "FUZZY"
 
 
-def competition_suggestions(api_league, competitions, limit=3):
-
-    league_name = api_league.get("name", "")
-
-    country_name = normalize(
-        api_league.get("country", "")
-    )
-
-    same_country = [
-        competition
-        for competition in competitions
-        if normalize(competition["country"]) == country_name
-    ]
-
-    scored = []
-
-    for competition in same_country:
-
-        score = competition_similarity(
-            league_name,
-            competition["league"]
-        )
-
-        scored.append((
-            score,
-            competition["league"]
-        ))
-
-    scored.sort(
-        key=lambda item: item[0],
-        reverse=True
-    )
-
-    return [
-        f"{name} ({score:.2f})"
-        for score, name in scored[:limit]
-    ]
-
-
 # ============================================================
-# IMPROVED TEAM NAME MATCHING
+# TEAM NAME RESOLUTION ACROSS COMPETITIONS
 # ============================================================
 
-def find_team_name(team_name, rows):
+def find_team_aliases(team_name, rows):
 
     target = team_compare_name(team_name)
+
+    if not target:
+        return None, "INVALID_TEAM_NAME"
 
     available = set()
 
@@ -561,7 +608,7 @@ def find_team_name(team_name, rows):
         available.add(row["home"])
         available.add(row["away"])
 
-    # Exact comparison after removing common club words.
+    # Exact normalized match first.
     exact = [
         name
         for name in available
@@ -569,7 +616,7 @@ def find_team_name(team_name, rows):
     ]
 
     if len(exact) == 1:
-        return exact[0], "EXACT"
+        return {exact[0]}, "EXACT"
 
     if len(exact) > 1:
         return None, "AMBIGUOUS_EXACT_TEAM"
@@ -578,25 +625,9 @@ def find_team_name(team_name, rows):
 
     for name in available:
 
-        candidate = team_compare_name(name)
-
-        if not candidate or not target:
-            continue
-
-        sequence_score = difflib.SequenceMatcher(
-            None,
-            target,
-            candidate
-        ).ratio()
-
-        token_score = token_similarity(
-            target,
-            candidate
-        )
-
-        score = max(
-            sequence_score,
-            token_score
+        score = team_similarity(
+            team_name,
+            name
         )
 
         scores.append((
@@ -620,71 +651,117 @@ def find_team_name(team_name, rows):
         else 0.0
     )
 
-    # Do not accept weak team-name matches.
-    if best_score < 0.86:
+    # Fuzzy matches must be reasonably strong.
+    if best_score < 0.76:
         return None, "TEAM_NOT_FOUND"
 
-    # Reject close alternatives instead of guessing.
+    # Do not guess when two different names are similarly close.
     if (
         len(scores) > 1
-        and best_score - second_score < 0.04
+        and best_score - second_score < 0.06
     ):
         return None, "AMBIGUOUS_TEAM_MATCH"
 
-    return best_name, "FUZZY"
+    # Other spellings of the same team can appear in other
+    # competitions. Include close variants only when they
+    # are also strongly similar to the requested name.
+    aliases = set()
+
+    for score, name in scores:
+
+        if score >= max(0.78, best_score - 0.12):
+            aliases.add(name)
+
+    aliases.add(best_name)
+
+    return aliases, "FUZZY"
 
 
 # ============================================================
-# TEAM FORM
+# LAST FIVE MATCHES FROM ALL AVAILABLE COMPETITIONS
 # ============================================================
 
-def team_form_debug(team_name, rows, cutoff_date):
+def team_form_from_history(
+    team_name,
+    rows,
+    cutoff_date
+):
 
-    matched_name, match_status = find_team_name(
+    aliases, match_status = find_team_aliases(
         team_name,
         rows
     )
 
-    if not matched_name:
+    if not aliases:
         return None, match_status
 
-    team_key = normalize(matched_name)
+    alias_keys = {
+        normalize(name)
+        for name in aliases
+    }
 
     matches = []
 
     for row in rows:
 
-        if row["date"] > cutoff_date:
+        # Never use matches on or after the fixture date.
+        if row["date"] >= cutoff_date:
             continue
 
         home_key = normalize(row["home"])
         away_key = normalize(row["away"])
 
-        if home_key == team_key:
+        if home_key in alias_keys:
 
             matches.append({
                 "date": row["date"],
                 "gf": row["home_goals"],
-                "ga": row["away_goals"]
+                "ga": row["away_goals"],
+                "opponent": row["away"],
+                "venue": "Home",
+                "competition": row["league"]
             })
 
-        elif away_key == team_key:
+        elif away_key in alias_keys:
 
             matches.append({
                 "date": row["date"],
                 "gf": row["away_goals"],
-                "ga": row["home_goals"]
+                "ga": row["home_goals"],
+                "opponent": row["home"],
+                "venue": "Away",
+                "competition": row["league"]
             })
+
+    # Deduplicate by date, opponent, score and venue.
+    unique_matches = {}
+
+    for match in matches:
+
+        key = (
+            match["date"],
+            normalize(match["opponent"]),
+            match["gf"],
+            match["ga"],
+            match["venue"]
+        )
+
+        unique_matches[key] = match
+
+    matches = list(unique_matches.values())
 
     matches.sort(
         key=lambda item: item["date"],
         reverse=True
     )
 
-    matches = matches[:5]
+    matches = matches[:REQUIRED_FORM_MATCHES]
 
-    if len(matches) < 5:
-        return None, f"ONLY_{len(matches)}_MATCHES_FOUND"
+    if len(matches) < REQUIRED_FORM_MATCHES:
+
+        return None, (
+            f"ONLY_{len(matches)}_MATCHES_FOUND"
+        )
 
     goals_for = sum(
         match["gf"]
@@ -697,12 +774,70 @@ def team_form_debug(team_name, rows, cutoff_date):
     )
 
     return {
-        "gf": goals_for / 5,
-        "ga": goals_against / 5,
-        "played": 5,
+        "gf": goals_for / REQUIRED_FORM_MATCHES,
+        "ga": goals_against / REQUIRED_FORM_MATCHES,
+        "played": REQUIRED_FORM_MATCHES,
         "matches": matches,
-        "matched_name": matched_name
+        "matched_names": sorted(aliases)
     }, match_status
+
+
+# ============================================================
+# COUNTRY / GLOBAL HISTORY SELECTION
+# ============================================================
+
+def get_team_form(
+    team_name,
+    country,
+    cutoff_date,
+    country_pool,
+    global_pool
+):
+
+    country_key = normalize(country)
+
+    rows = country_pool.get(country_key, [])
+
+    # First try the fixture's country.
+    if rows:
+
+        form, status = team_form_from_history(
+            team_name,
+            rows,
+            cutoff_date
+        )
+
+        if form:
+            return form, status, "COUNTRY"
+
+        # If country lookup cannot identify the team,
+        # try global history. Global matches must still
+        # pass the same ambiguity checks.
+        global_form, global_status = team_form_from_history(
+            team_name,
+            global_pool,
+            cutoff_date
+        )
+
+        if global_form:
+            return global_form, global_status, "GLOBAL"
+
+        return None, (
+            f"COUNTRY_{status}; GLOBAL_{global_status}"
+        ), "NONE"
+
+    # International competitions or countries not in
+    # the historical index use the global pool.
+    form, status = team_form_from_history(
+        team_name,
+        global_pool,
+        cutoff_date
+    )
+
+    if form:
+        return form, status, "GLOBAL"
+
+    return None, status, "NONE"
 
 
 # ============================================================
@@ -800,10 +935,10 @@ def main():
     date = now.strftime("%Y-%m-%d")
 
     print("")
-    print("=" * 55)
+    print("=" * 60)
     print("BONAFIDE AI FOOTBALL ANALYSIS")
     print(f"Date: {date}")
-    print("=" * 55)
+    print("=" * 60)
 
     print("Downloading today's fixtures...")
 
@@ -819,8 +954,12 @@ def main():
         competitions
     )
 
+    country_pool, global_pool = build_history_pools(
+        results_by_folder
+    )
+
     # --------------------------------------------------------
-    # DIAGNOSTIC COUNTERS
+    # DIAGNOSTICS
     # --------------------------------------------------------
 
     diagnostic = {
@@ -828,11 +967,13 @@ def main():
         "competition_fuzzy_matches": 0,
         "competition_not_matched": 0,
         "competition_ambiguous": 0,
-        "no_results_for_competition": 0,
         "home_team_not_matched": 0,
         "away_team_not_matched": 0,
         "home_team_insufficient_matches": 0,
         "away_team_insufficient_matches": 0,
+        "country_history_used": 0,
+        "global_history_used": 0,
+        "fixtures_analyzed": 0,
         "unexpected_errors": 0
     }
 
@@ -852,9 +993,7 @@ def main():
 
     picks = []
 
-    fixtures_analyzed = 0
     fixtures_skipped = 0
-
     teams_checked = set()
 
     form_cache = {}
@@ -862,8 +1001,8 @@ def main():
     fixtures_to_analyze = fixtures[:MAX_FIXTURES]
 
     print("")
-    print("Starting fixture analysis...")
-    print("Improved matching and diagnostics enabled...")
+    print("Starting cross-competition analysis...")
+    print("Using recent form from all available competitions...")
 
     for fixture in fixtures_to_analyze:
 
@@ -888,17 +1027,18 @@ def main():
                 competitions
             )
 
-            if not competition:
+            if competition_status == "EXACT":
+                diagnostic["competition_exact_matches"] += 1
+
+            elif competition_status == "FUZZY":
+                diagnostic["competition_fuzzy_matches"] += 1
+
+            else:
 
                 diagnostic["competition_not_matched"] += 1
 
                 if competition_status.startswith("AMBIGUOUS"):
                     diagnostic["competition_ambiguous"] += 1
-
-                suggestions = competition_suggestions(
-                    league,
-                    competitions
-                )
 
                 record_example(
                     "competition",
@@ -906,84 +1046,70 @@ def main():
                         f"{competition_status}: "
                         f"{league.get('name')} | "
                         f"{league.get('country')} | "
-                        f"{home_name} vs {away_name} | "
-                        f"Suggestions: "
-                        f"{', '.join(suggestions) or 'None'}"
-                    )
-                )
-
-                fixtures_skipped += 1
-                continue
-
-            if competition_status == "EXACT":
-                diagnostic["competition_exact_matches"] += 1
-
-            elif competition_status == "FUZZY":
-                diagnostic["competition_fuzzy_matches"] += 1
-
-            folder = competition["folder"]
-
-            rows = results_by_folder.get(folder)
-
-            if not rows:
-
-                diagnostic["no_results_for_competition"] += 1
-
-                record_example(
-                    "competition",
-                    (
-                        f"NO HISTORICAL RESULTS: "
-                        f"{competition['league']} | "
-                        f"{folder} | "
                         f"{home_name} vs {away_name}"
                     )
                 )
 
-                fixtures_skipped += 1
-                continue
+            # Competition matching is now informational.
+            # Team history is gathered across competitions.
+
+            country = league.get("country", "")
 
             home_key = (
-                folder,
                 normalize(home_name),
+                normalize(country),
                 fixture_date
             )
 
             away_key = (
-                folder,
                 normalize(away_name),
+                normalize(country),
                 fixture_date
             )
 
             if home_key not in form_cache:
 
-                form_cache[home_key] = team_form_debug(
+                form_cache[home_key] = get_team_form(
                     home_name,
-                    rows,
-                    fixture_date
+                    country,
+                    fixture_date,
+                    country_pool,
+                    global_pool
                 )
 
             if away_key not in form_cache:
 
-                form_cache[away_key] = team_form_debug(
+                form_cache[away_key] = get_team_form(
                     away_name,
-                    rows,
-                    fixture_date
+                    country,
+                    fixture_date,
+                    country_pool,
+                    global_pool
                 )
 
-            home_form, home_status = form_cache[home_key]
-            away_form, away_status = form_cache[away_key]
+            (
+                home_form,
+                home_status,
+                home_source
+            ) = form_cache[home_key]
 
+            (
+                away_form,
+                away_status,
+                away_source
+            ) = form_cache[away_key]
+
+            # Home team diagnostics.
             if not home_form:
 
-                if home_status.startswith("ONLY_"):
+                if "ONLY_" in home_status:
 
                     diagnostic["home_team_insufficient_matches"] += 1
 
                     record_example(
                         "insufficient",
                         (
-                            f"HOME TEAM: {home_name} | "
-                            f"{competition['league']} | "
+                            f"HOME: {home_name} | "
                             f"{home_status}"
                         )
                     )
@@ -995,23 +1121,22 @@ def main():
                     record_example(
                         "team",
                         (
-                            f"HOME TEAM: {home_name} | "
-                            f"{competition['league']} | "
+                            f"HOME: {home_name} | "
                             f"{home_status}"
                         )
                     )
 
+            # Away team diagnostics.
             if not away_form:
 
-                if away_status.startswith("ONLY_"):
+                if "ONLY_" in away_status:
 
                     diagnostic["away_team_insufficient_matches"] += 1
 
                     record_example(
                         "insufficient",
                         (
-                            f"AWAY TEAM: {away_name} | "
-                            f"{competition['league']} | "
+                            f"AWAY: {away_name} | "
                             f"{away_status}"
                         )
                     )
@@ -1023,8 +1148,7 @@ def main():
                     record_example(
                         "team",
                         (
-                            f"AWAY TEAM: {away_name} | "
-                            f"{competition['league']} | "
+                            f"AWAY: {away_name} | "
                             f"{away_status}"
                         )
                     )
@@ -1033,6 +1157,12 @@ def main():
 
                 fixtures_skipped += 1
                 continue
+
+            if home_source == "COUNTRY" and away_source == "COUNTRY":
+                diagnostic["country_history_used"] += 1
+
+            else:
+                diagnostic["global_history_used"] += 1
 
             teams_checked.add(home_key)
             teams_checked.add(away_key)
@@ -1062,7 +1192,7 @@ def main():
                 away_xg
             )
 
-            fixtures_analyzed += 1
+            diagnostic["fixtures_analyzed"] += 1
 
             market, probability = max(
                 probabilities.items(),
@@ -1086,10 +1216,7 @@ def main():
                     "Competition"
                 ),
 
-                "country": league.get(
-                    "country",
-                    ""
-                ),
+                "country": country,
 
                 "kickoff": kickoff,
 
@@ -1113,12 +1240,22 @@ def main():
                 },
 
                 "data_quality": (
-                    "Both teams' last five completed matches"
+                    "Last five completed matches across available competitions"
                 ),
 
+                "form_source": {
+                    "home": home_source,
+                    "away": away_source
+                },
+
+                "recent_form": {
+                    "home": home_form["matches"],
+                    "away": away_form["matches"]
+                },
+
                 "reason": (
-                    "Estimated using the teams' recent "
-                    "goals scored and conceded. "
+                    "Estimated using each team's last five "
+                    "completed matches across available competitions. "
                     f"Expected goals: "
                     f"{home_xg:.2f} - {away_xg:.2f}."
                 )
@@ -1135,13 +1272,13 @@ def main():
             )
 
     # --------------------------------------------------------
-    # PRINT DIAGNOSTIC REPORT
+    # DIAGNOSTIC REPORT
     # --------------------------------------------------------
 
     print("")
-    print("=" * 55)
+    print("=" * 60)
     print("BONAFIDE AI DIAGNOSTIC REPORT")
-    print("=" * 55)
+    print("=" * 60)
 
     for reason, count in diagnostic.items():
 
@@ -1152,7 +1289,7 @@ def main():
     for category, title in [
         ("competition", "COMPETITION MATCHING EXAMPLES"),
         ("team", "TEAM MATCHING EXAMPLES"),
-        ("insufficient", "INSUFFICIENT MATCH HISTORY EXAMPLES"),
+        ("insufficient", "INSUFFICIENT HISTORY EXAMPLES"),
         ("other", "OTHER ERRORS")
     ]:
 
@@ -1167,10 +1304,10 @@ def main():
         else:
             print("None recorded.")
 
-    print("=" * 55)
+    print("=" * 60)
 
     # --------------------------------------------------------
-    # RANK PICKS
+    # RANK TOP THREE PICKS
     # --------------------------------------------------------
 
     picks.sort(
@@ -1194,7 +1331,7 @@ def main():
 
         "fixtures_found": len(fixtures),
 
-        "fixtures_analyzed": fixtures_analyzed,
+        "fixtures_analyzed": diagnostic["fixtures_analyzed"],
 
         "teams_form_checked": len(teams_checked),
 
@@ -1210,8 +1347,9 @@ def main():
 
         "notice": (
             "Probabilities are statistical model estimates, "
-            "not guarantees. The model uses the last five "
-            "completed matches available in the dataset. "
+            "not guarantees. The model uses each team's last "
+            "five completed matches across available competitions. "
+            "Historical coverage and team-name matching may vary. "
             "Odds are not supplied by this version."
         )
     }
@@ -1239,19 +1377,21 @@ def main():
     # --------------------------------------------------------
 
     print("")
-    print("=" * 55)
+    print("=" * 60)
     print("BONAFIDE AI ANALYSIS COMPLETE")
-    print("=" * 55)
+    print("=" * 60)
 
     print(f"Fixtures found: {len(fixtures)}")
-    print(f"Fixtures analyzed: {fixtures_analyzed}")
+    print(
+        f"Fixtures analyzed: {diagnostic['fixtures_analyzed']}"
+    )
     print(f"Teams checked: {len(teams_checked)}")
     print(f"Fixtures skipped: {fixtures_skipped}")
     print(f"Strong picks published: {len(picks)}")
 
     print(f"Dashboard data saved to: {OUTPUT_FILE}")
 
-    print("=" * 55)
+    print("=" * 60)
 
 
 if __name__ == "__main__":
