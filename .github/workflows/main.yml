@@ -1,4 +1,3 @@
-
 name: BONAFIDE AI Daily Football Analysis
 
 on:
@@ -7,7 +6,7 @@ on:
     - cron: '0 13 * * *'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -35,11 +34,23 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Analyze today's fixtures
+      - name: Analyze today's fixtures and update performance history
         env:
           APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
           TIMEZONE: America/Chicago
         run: python analyze.py
+
+      - name: Save performance history to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/performance.json
+          if git diff --cached --quiet; then
+            echo "Performance history has no changes to save."
+          else
+            git commit -m "Update BONAFIDE AI performance history"
+            git push
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
