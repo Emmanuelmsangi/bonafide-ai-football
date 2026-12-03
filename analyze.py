@@ -922,6 +922,336 @@ def calculate_probabilities(home_xg, away_xg):
     }
 
 
+
+# ============================================================
+# PERFORMANCE TRACKER
+# ============================================================
+
+PERFORMANCE_FILE = "docs/performance.json"
+MAX_RESULT_LOOKUPS_PER_RUN = 20
+FINAL_FIXTURE_STATUSES = {"FT", "AET", "PEN", "AWD", "WO"}
+
+
+def get_fixture_result(fixture_id):
+    """Fetch a fixture's latest status and score from API-Football."""
+    if not API_KEY:
+        return None
+
+    try:
+        response = requests.get(
+            f"{API_URL}/fixtures",
+            headers={"x-apisports-key": API_KEY},
+            params={"id": fixture_id},
+            timeout=30
+        )
+        response.raise_for_status()
+        body = response.json()
+
+        if body.get("errors"):
+            print(
+                f"Result lookup warning for fixture {fixture_id}: "
+                f"{body['errors']}"
+            )
+            return None
+
+        results = body.get("response", [])
+        if not results:
+            return None
+
+        item = results[0]
+        status = (
+            item.get("fixture", {})
+            .get("status", {})
+            .get("short", "")
+        )
+        goals = item.get("goals", {})
+
+        return {
+            "status": status,
+            "home_goals": goals.get("home"),
+            "away_goals": goals.get("away")
+        }
+
+    except Exception as error:
+        print(
+            f"Result lookup warning for fixture {fixture_id}: {error}"
+        )
+        return None
+
+
+def evaluate_market(market, home_goals, away_goals):
+    """Settle one of the markets produced by calculate_probabilities."""
+    total = home_goals + away_goals
+
+    outcomes = {
+        "Home win": home_goals > away_goals,
+        "Draw": home_goals == away_goals,
+        "Away win": away_goals > home_goals,
+        "Home or Draw (1X)": home_goals >= away_goals,
+        "Away or Draw (X2)": away_goals >= home_goals,
+        "Over 1.5 goals": total >= 2,
+        "Under 3.5 goals": total <= 3,
+        "Over 2.5 goals": total >= 3,
+        "Under 2.5 goals": total <= 2,
+        "Both teams to score — Yes": (
+            home_goals > 0 and away_goals > 0
+        ),
+        "Both teams to score — No": (
+            home_goals == 0 or away_goals == 0
+        )
+    }
+
+    return outcomes.get(market)
+
+
+def build_performance_summary(predictions):
+    """Calculate hit rate and Brier score from settled predictions only."""
+    won = sum(1 for item in predictions if item.get("status") == "WON")
+    lost = sum(1 for item in predictions if item.get("status") == "LOST")
+    void = sum(1 for item in predictions if item.get("status") == "VOID")
+    pending = sum(1 for item in predictions if item.get("status") == "PENDING")
+    settled = won + lost
+
+    brier_values = []
+    for item in predictions:
+        if item.get("status") not in {"WON", "LOST"}:
+            continue
+
+        probability = float(item.get("probability", 0)) / 100.0
+        outcome = 1.0 if item["status"] == "WON" else 0.0
+        brier_values.append((probability - outcome) ** 2)
+
+    brier_score = (
+        round(sum(brier_values) / len(brier_values), 4)
+        if brier_values else None
+    )
+
+    grouped = {}
+    for item in predictions:
+        market = item.get("market", "Other")
+        group = grouped.setdefault(
+            market,
+            {
+                "market": market,
+                "total": 0,
+                "settled": 0,
+                "won": 0,
+                "lost": 0
+            }
+        )
+        group["total"] += 1
+
+        if item.get("status") == "WON":
+            group["settled"] += 1
+            group["won"] += 1
+        elif item.get("status") == "LOST":
+            group["settled"] += 1
+            group["lost"] += 1
+
+    by_market = []
+    for group in grouped.values():
+        market_settled = group["settled"]
+        group["hit_rate"] = (
+            round(group["won"] / market_settled * 100, 1)
+            if market_settled else None
+        )
+        by_market.append(group)
+
+    by_market.sort(
+        key=lambda item: (item["settled"], item["market"]),
+        reverse=True
+    )
+
+    return {
+        "total_predictions": len(predictions),
+        "settled_predictions": settled,
+        "pending": pending,
+        "won": won,
+        "lost": lost,
+        "void": void,
+        "hit_rate": (
+            round(won / settled * 100, 1)
+            if settled else None
+        ),
+        "brier_score": brier_score,
+        "by_market": by_market
+    }
+
+
+def update_performance_tracker(new_picks, now):
+    """Persist today's top picks, settle completed fixtures, and summarize."""
+    os.makedirs("docs", exist_ok=True)
+
+    predictions = []
+
+    if os.path.exists(PERFORMANCE_FILE):
+        try:
+            with open(
+                PERFORMANCE_FILE,
+                "r",
+                encoding="utf-8"
+            ) as file:
+                loaded = json.load(file)
+
+            if isinstance(loaded, dict):
+                predictions = loaded.get("predictions", [])
+
+            if not isinstance(predictions, list):
+                predictions = []
+
+        except (OSError, json.JSONDecodeError) as error:
+            print(
+                f"Performance history could not be read; "
+                f"starting a fresh history: {error}"
+            )
+
+    known_keys = {
+        (
+            str(item.get("fixture_id", "")),
+            str(item.get("date", ""))
+        )
+        for item in predictions
+    }
+
+    # Re-runs on the same day will not duplicate a fixture prediction.
+    for pick in new_picks:
+        fixture_id = str(pick.get("fixture_id", ""))
+        date = str(pick.get("kickoff", ""))[:10]
+        key = (fixture_id, date)
+
+        if not fixture_id or key in known_keys:
+            continue
+
+        predictions.append({
+            "fixture_id": fixture_id,
+            "date": date,
+            "created_at": now.isoformat(),
+            "kickoff": pick.get("kickoff"),
+            "home": pick.get("home"),
+            "away": pick.get("away"),
+            "league": pick.get("league"),
+            "market": pick.get("market"),
+            "probability": pick.get("probability"),
+            "expected_goals": pick.get("expected_goals"),
+            "status": "PENDING",
+            "actual_score": None,
+            "fixture_status": None,
+            "settled_at": None
+        })
+        known_keys.add(key)
+
+    # Process oldest pending fixtures first, with a request cap to
+    # keep daily use of the football API within reasonable limits.
+    now_timestamp = now.timestamp()
+    pending = sorted(
+        [
+            item for item in predictions
+            if item.get("status") == "PENDING"
+        ],
+        key=lambda item: item.get("kickoff") or ""
+    )
+
+    lookups = 0
+    for item in pending:
+        if lookups >= MAX_RESULT_LOOKUPS_PER_RUN:
+            break
+
+        kickoff = item.get("kickoff")
+        if not kickoff:
+            continue
+
+        try:
+            kickoff_dt = datetime.fromisoformat(
+                str(kickoff).replace("Z", "+00:00")
+            )
+            if kickoff_dt.tzinfo is None:
+                kickoff_dt = kickoff_dt.replace(tzinfo=now.tzinfo)
+
+            if kickoff_dt.timestamp() > now_timestamp:
+                continue
+
+        except (TypeError, ValueError):
+            continue
+
+        result = get_fixture_result(item.get("fixture_id"))
+        lookups += 1
+
+        if not result:
+            continue
+
+        fixture_status = result.get("status", "")
+        item["fixture_status"] = fixture_status
+
+        if fixture_status in {"CANC", "ABD"}:
+            item["status"] = "VOID"
+            item["settled_at"] = now.isoformat()
+            continue
+
+        if fixture_status not in FINAL_FIXTURE_STATUSES:
+            continue
+
+        home_goals = result.get("home_goals")
+        away_goals = result.get("away_goals")
+
+        if not isinstance(home_goals, int) or not isinstance(away_goals, int):
+            continue
+
+        outcome = evaluate_market(
+            item.get("market", ""),
+            home_goals,
+            away_goals
+        )
+
+        if outcome is None:
+            item["status"] = "VOID"
+        else:
+            item["status"] = "WON" if outcome else "LOST"
+
+        item["actual_score"] = {
+            "home": home_goals,
+            "away": away_goals
+        }
+        item["settled_at"] = now.isoformat()
+
+    predictions.sort(
+        key=lambda item: (
+            item.get("created_at", ""),
+            str(item.get("fixture_id", ""))
+        ),
+        reverse=True
+    )
+
+    summary = build_performance_summary(predictions)
+    tracker = {
+        "updated_at": now.isoformat(),
+        "summary": summary,
+        "predictions": predictions
+    }
+
+    with open(
+        PERFORMANCE_FILE,
+        "w",
+        encoding="utf-8"
+    ) as file:
+        json.dump(
+            tracker,
+            file,
+            indent=2,
+            ensure_ascii=False
+        )
+
+    print("")
+    print("PERFORMANCE TRACKER")
+    print(f"Predictions recorded: {summary['total_predictions']}")
+    print(f"Settled: {summary['settled_predictions']}")
+    print(f"Won: {summary['won']} | Lost: {summary['lost']}")
+    print(f"Pending: {summary['pending']} | Void: {summary['void']}")
+    print(f"Actual hit rate: {summary['hit_rate']}")
+    print(f"Brier score: {summary['brier_score']}")
+    print(f"Result lookups attempted: {lookups}")
+
+    return tracker
+
 # ============================================================
 # MAIN ANALYSIS
 # ============================================================
@@ -1316,6 +1646,9 @@ def main():
     )
 
     picks = picks[:3]
+
+    # Save and update the persistent performance history.
+    performance_tracker = update_performance_tracker(picks, now)
 
     # --------------------------------------------------------
     # DASHBOARD DATA
