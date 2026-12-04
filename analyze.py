@@ -1974,7 +1974,7 @@ def main():
         reverse=True
     )
 
-    picks = picks[:3]
+    picks = picks[:4]
 
     # Save and update the persistent performance history.
     performance_tracker = update_performance_tracker(picks, now)
