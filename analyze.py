@@ -869,10 +869,9 @@ def calculate_probabilities(home_xg, away_xg):
     draw = 0.0
     away_win = 0.0
 
-    over_under = {
-        line: {"over": 0.0, "under": 0.0}
-        for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5)
-    }
+    over15 = 0.0
+    over25 = 0.0
+    over35 = 0.0
 
     btts_yes = 0.0
 
@@ -896,341 +895,30 @@ def calculate_probabilities(home_xg, away_xg):
             else:
                 away_win += probability
 
-            for line in over_under:
-                if total_goals > line:
-                    over_under[line]["over"] += probability
-                else:
-                    over_under[line]["under"] += probability
+            if total_goals >= 2:
+                over15 += probability
+
+            if total_goals >= 3:
+                over25 += probability
+
+            if total_goals >= 4:
+                over35 += probability
 
             if home_goals > 0 and away_goals > 0:
                 btts_yes += probability
 
-    probabilities = {
+    return {
         "Home win": home_win,
         "Draw": draw,
         "Away win": away_win,
         "Home or Draw (1X)": home_win + draw,
         "Away or Draw (X2)": away_win + draw,
+        "Over 1.5 goals": over15,
+        "Under 3.5 goals": 1 - over35,
+        "Over 2.5 goals": over25,
+        "Under 2.5 goals": 1 - over25,
         "Both teams to score — Yes": btts_yes,
         "Both teams to score — No": 1 - btts_yes
-    }
-
-    for line, values in over_under.items():
-        label = str(line)
-        probabilities[f"Over {label} goals"] = values["over"]
-        probabilities[f"Under {label} goals"] = values["under"]
-
-    return probabilities
-
-
-# ============================================================
-# PREMIER BET TANZANIA MARKET AVAILABILITY CHECK
-# ============================================================
-
-PREMIER_BET_NAME = "Premier Bet"
-PREMIER_BET_URL = "https://www.premierbet.co.tz/"
-MAX_PREMIER_BET_FIXTURES_TO_CHECK = 20
-
-
-def discover_premier_bet_bookmaker():
-    """Look for Premier Bet in API-Football's bookmaker catalogue."""
-    if not API_KEY:
-        return None, "API key unavailable"
-
-    try:
-        response = requests.get(
-            f"{API_URL}/odds/bookmakers",
-            headers={"x-apisports-key": API_KEY},
-            params={"search": "Premier"},
-            timeout=25
-        )
-        response.raise_for_status()
-        body = response.json()
-
-        if body.get("errors"):
-            return None, str(body["errors"])
-
-        matches = []
-        generic_matches = []
-
-        for bookmaker in body.get("response", []):
-            name = str(bookmaker.get("name", "")).strip()
-            compact = normalize(name).replace(" ", "")
-            country = normalize(bookmaker.get("country", ""))
-            explicit_tanzania = (
-                "tanzania" in compact
-                or compact.endswith("premierbettz")
-                or country in {"tanzania", "tz"}
-            )
-
-            if compact == "premierbet":
-                generic_matches.append(bookmaker)
-
-            if (
-                compact in {"premierbettanzania", "premierbettz"}
-                or explicit_tanzania
-                and compact.startswith("premierbet")
-            ):
-                matches.append(bookmaker)
-
-        if len(matches) == 1:
-            return matches[0], "Tanzania-specific bookmaker listing found"
-
-        if len(matches) > 1:
-            return None, "Multiple Tanzania-specific Premier Bet matches"
-
-        if generic_matches:
-            return None, (
-                "API-Football lists a generic Premier Bet bookmaker, "
-                "but does not identify it as the Tanzania version. "
-                "It will not be treated as verified PremierBet Tanzania."
-            )
-
-        names = [
-            str(item.get("name", ""))
-            for item in body.get("response", [])
-        ]
-        return None, (
-            "PremierBet Tanzania not found in API-Football bookmaker catalogue. "
-            f"Search returned: {', '.join(names[:8]) or 'no matches'}"
-        )
-
-    except Exception as error:
-        return None, f"Bookmaker lookup failed: {error}"
-
-
-def normalize_odds_market(bet_name, value):
-    """Translate a bookmaker odds selection into a predictor market label."""
-    name = normalize(bet_name)
-    raw_value = str(value.get("value", "")).strip()
-    value_key = normalize(raw_value)
-
-    # Full-time goal totals only. Avoid corners, cards and half-time markets.
-    if (
-        "half" not in name
-        and "corner" not in name
-        and "card" not in name
-        and (
-            "goal" in name
-            or name in {"over under", "total goals"}
-        )
-    ):
-        match = re.search(
-            r"^(over|under)\s*([0-9]+(?:[.,][0-9]+)?)$",
-            raw_value,
-            flags=re.IGNORECASE
-        )
-
-        if not match and value_key in {"over", "under"}:
-            handicap = str(value.get("handicap", "")).replace(",", ".")
-            if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", handicap):
-                match = re.match(
-                    r"^(over|under)$",
-                    raw_value,
-                    flags=re.IGNORECASE
-                )
-                if match:
-                    direction = match.group(1).title()
-                    line = float(handicap)
-                    return f"{direction} {line:g} goals"
-
-        if match:
-            direction = match.group(1).title()
-            line = float(match.group(2).replace(",", "."))
-            if line in {0.5, 1.5, 2.5, 3.5, 4.5, 5.5}:
-                return f"{direction} {line:g} goals"
-
-    # Full-time match winner, double chance and BTTS.
-    if "match winner" in name or name in {"winner", "match result"}:
-        mapping = {
-            "home": "Home win",
-            "1": "Home win",
-            "draw": "Draw",
-            "x": "Draw",
-            "away": "Away win",
-            "2": "Away win"
-        }
-        if value_key in mapping:
-            return mapping[value_key]
-
-    if "double chance" in name:
-        compact = value_key.replace(" ", "").replace("-", "/")
-        mapping = {
-            "homedraw": "Home or Draw (1X)",
-            "1x": "Home or Draw (1X)",
-            "drawaway": "Away or Draw (X2)",
-            "x2": "Away or Draw (X2)"
-        }
-        if compact in mapping:
-            return mapping[compact]
-
-    if "both teams" in name and ("score" in name or "to score" in name):
-        if value_key == "yes":
-            return "Both teams to score — Yes"
-        if value_key == "no":
-            return "Both teams to score — No"
-
-    return None
-
-
-def get_premier_bet_fixture_markets(fixture_id, bookmaker_id):
-    """Fetch actual Premier Bet options/decimal odds for one fixture."""
-    if not API_KEY:
-        return {}
-
-    try:
-        response = requests.get(
-            f"{API_URL}/odds",
-            headers={"x-apisports-key": API_KEY},
-            params={
-                "fixture": fixture_id,
-                "bookmaker": bookmaker_id
-            },
-            timeout=30
-        )
-        response.raise_for_status()
-        body = response.json()
-
-        if body.get("errors"):
-            print(
-                f"Premier Bet odds warning for fixture {fixture_id}: "
-                f"{body['errors']}"
-            )
-            return {}
-
-        available = {}
-
-        for fixture_odds in body.get("response", []):
-            for bookmaker in fixture_odds.get("bookmakers", []):
-                for bet in bookmaker.get("bets", []):
-                    for value in bet.get("values", []):
-                        market = normalize_odds_market(
-                            bet.get("name", ""),
-                            value
-                        )
-
-                        if not market:
-                            continue
-
-                        try:
-                            decimal_odds = float(
-                                str(value.get("odd", "")).replace(",", ".")
-                            )
-                        except (TypeError, ValueError):
-                            continue
-
-                        if decimal_odds <= 1.0:
-                            continue
-
-                        available[market] = {
-                            "odds": round(decimal_odds, 3),
-                            "bookmaker_market": bet.get("name", "")
-                        }
-
-        return available
-
-    except Exception as error:
-        print(
-            f"Premier Bet odds lookup warning for fixture {fixture_id}: "
-            f"{error}"
-        )
-        return {}
-
-
-def verify_picks_with_premier_bet(picks):
-    """
-    Prefer market options actually returned for Premier Bet.
-    If the bookmaker/feed is absent, keep model picks clearly labelled
-    as unverified rather than pretending the bookmaker offers them.
-    """
-    bookmaker, lookup_status = discover_premier_bet_bookmaker()
-
-    if not bookmaker:
-        for pick in picks:
-            pick["bookmaker"] = PREMIER_BET_NAME
-            pick["bookmaker_url"] = PREMIER_BET_URL
-            pick["market_availability"] = "NOT_VERIFIED"
-            pick["odds"] = "Not verified"
-
-        return picks, {
-            "bookmaker": PREMIER_BET_NAME,
-            "website": PREMIER_BET_URL,
-            "provider": "API-Football",
-            "status": "NOT_VERIFIED",
-            "message": lookup_status,
-            "fixtures_checked": 0,
-            "fixtures_with_markets": 0
-        }
-
-    candidates = sorted(
-        picks,
-        key=lambda item: item.get("probability", 0),
-        reverse=True
-    )
-
-    verified = []
-    checked = 0
-
-    for pick in candidates[:MAX_PREMIER_BET_FIXTURES_TO_CHECK]:
-        checked += 1
-
-        available = get_premier_bet_fixture_markets(
-            pick.get("fixture_id"),
-            bookmaker.get("id")
-        )
-
-        supported = []
-        for market, details in available.items():
-            probability = pick.get("all_probabilities", {}).get(market)
-            if probability is None:
-                continue
-
-            probability = float(probability)
-            if probability < MIN_PROBABILITY:
-                continue
-
-            supported.append((market, probability, details))
-
-        if not supported:
-            continue
-
-        market, probability, details = max(
-            supported,
-            key=lambda item: item[1]
-        )
-
-        pick["market"] = market
-        pick["probability"] = round(probability, 1)
-        pick["odds"] = details["odds"]
-        pick["bookmaker"] = bookmaker.get("name", PREMIER_BET_NAME)
-        pick["bookmaker_url"] = PREMIER_BET_URL
-        pick["market_availability"] = "VERIFIED"
-        pick["bookmaker_market"] = details["bookmaker_market"]
-        pick["reason"] = (
-            pick.get("reason", "")
-            + f" Premier Bet market verified; displayed bookmaker odds "
-            f"{details['odds']}."
-        )
-
-        verified.append(pick)
-
-    verified.sort(
-        key=lambda item: item.get("probability", 0),
-        reverse=True
-    )
-
-    return verified, {
-        "bookmaker": bookmaker.get("name", PREMIER_BET_NAME),
-        "bookmaker_id": bookmaker.get("id"),
-        "website": PREMIER_BET_URL,
-        "provider": "API-Football",
-        "status": "VERIFIED" if verified else "NO_MATCHING_MARKETS",
-        "message": (
-            "Markets are selected only when API-Football returns a "
-            "Premier Bet price for the fixture."
-        ),
-        "fixtures_checked": checked,
-        "fixtures_with_markets": len(verified)
     }
 
 
@@ -1301,6 +989,10 @@ def evaluate_market(market, home_goals, away_goals):
         "Away win": away_goals > home_goals,
         "Home or Draw (1X)": home_goals >= away_goals,
         "Away or Draw (X2)": away_goals >= home_goals,
+        "Over 1.5 goals": total >= 2,
+        "Under 3.5 goals": total <= 3,
+        "Over 2.5 goals": total >= 3,
+        "Under 2.5 goals": total <= 2,
         "Both teams to score — Yes": (
             home_goals > 0 and away_goals > 0
         ),
@@ -1309,7 +1001,10 @@ def evaluate_market(market, home_goals, away_goals):
         )
     }
 
-    for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
+    # Keep settlement support for the one experimental Under 5.5
+    # prediction already stored in history. This does not add new
+    # prediction markets or change the original model's selections.
+    for line in (4.5, 5.5):
         label = str(line)
         outcomes[f"Over {label} goals"] = total > line
         outcomes[f"Under {label} goals"] = total < line
@@ -1452,9 +1147,6 @@ def update_performance_tracker(new_picks, now):
             "market": pick.get("market"),
             "probability": pick.get("probability"),
             "expected_goals": pick.get("expected_goals"),
-            "bookmaker": pick.get("bookmaker", PREMIER_BET_NAME),
-            "market_availability": pick.get("market_availability", "NOT_VERIFIED"),
-            "odds": pick.get("odds", "Not verified"),
             "status": "PENDING",
             "actual_score": None,
             "fixture_status": None,
@@ -1960,12 +1652,6 @@ def main():
     print("=" * 60)
 
     # --------------------------------------------------------
-    # VERIFY MARKETS WITH PREMIER BET TANZANIA
-    # --------------------------------------------------------
-
-    picks, bookmaker_check = verify_picks_with_premier_bet(picks)
-
-    # --------------------------------------------------------
     # RANK TOP THREE PICKS
     # --------------------------------------------------------
 
@@ -2003,8 +1689,6 @@ def main():
 
         "picks": picks,
 
-        "bookmaker_check": bookmaker_check,
-
         "diagnostics": diagnostic,
 
         "diagnostic_examples": examples,
@@ -2014,7 +1698,7 @@ def main():
             "not guarantees. The model uses each team's last "
             "five completed matches across available competitions. "
             "Historical coverage and team-name matching may vary. "
-            "Markets are checked against Premier Bet Tanzania when bookmaker odds are available through API-Football. Unverified markets are clearly labelled."
+            "Odds are not supplied by this version."
         )
     }
 
