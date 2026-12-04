@@ -1,25 +1,33 @@
 {
-  "updated_at": "2026-12-03T09:35:31.612399-06:00",
+  "updated_at": "2026-12-04T01:57:57.696269-06:00",
   "summary": {
-    "total_predictions": 3,
-    "settled_predictions": 0,
+    "total_predictions": 6,
+    "settled_predictions": 3,
     "pending": 3,
-    "won": 0,
+    "won": 3,
     "lost": 0,
     "void": 0,
-    "hit_rate": null,
-    "brier_score": null,
+    "hit_rate": 100.0,
+    "brier_score": 0.0089,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 2,
-        "settled": 0,
-        "won": 0,
+        "total": 4,
+        "settled": 2,
+        "won": 2,
         "lost": 0,
-        "hit_rate": null
+        "hit_rate": 100.0
       },
       {
         "market": "Home or Draw (1X)",
+        "total": 1,
+        "settled": 1,
+        "won": 1,
+        "lost": 0,
+        "hit_rate": 100.0
+      },
+      {
+        "market": "Under 3.5 goals",
         "total": 1,
         "settled": 0,
         "won": 0,
@@ -29,6 +37,63 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1634457",
+      "date": "2026-12-04",
+      "created_at": "2026-12-04T01:57:57.696269-06:00",
+      "kickoff": "2026-12-04T06:35:00-06:00",
+      "home": "Al-Ain",
+      "away": "Al Sahel",
+      "league": "Division 2",
+      "market": "Over 1.5 goals",
+      "probability": 96.3,
+      "expected_goals": {
+        "home": 2.56,
+        "away": 2.56
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1565551",
+      "date": "2026-12-04",
+      "created_at": "2026-12-04T01:57:57.696269-06:00",
+      "kickoff": "2026-12-04T10:00:00-06:00",
+      "home": "Shakhtar Donetsk",
+      "away": "Kryvbas KR",
+      "league": "Premier League",
+      "market": "Under 3.5 goals",
+      "probability": 95.9,
+      "expected_goals": {
+        "home": 0.84,
+        "away": 0.44
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1494824",
+      "date": "2026-12-04",
+      "created_at": "2026-12-04T01:57:57.696269-06:00",
+      "kickoff": "2026-12-04T12:00:00-06:00",
+      "home": "Molde",
+      "away": "Viking",
+      "league": "Eliteserien",
+      "market": "Over 1.5 goals",
+      "probability": 98.3,
+      "expected_goals": {
+        "home": 2.6,
+        "away": 3.48
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1648692",
       "date": "2026-12-03",
@@ -43,10 +108,13 @@
         "home": 1.4,
         "away": 2.68
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 4,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T01:57:57.696269-06:00"
     },
     {
       "fixture_id": "1648193",
@@ -62,10 +130,13 @@
         "home": 1.52,
         "away": 2.28
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 5
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T01:57:57.696269-06:00"
     },
     {
       "fixture_id": "1557995",
@@ -81,10 +152,13 @@
         "home": 2.16,
         "away": 0.6
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 5,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T01:57:57.696269-06:00"
     }
   ]
 }
