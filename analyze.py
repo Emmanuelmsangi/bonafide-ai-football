@@ -951,36 +951,47 @@ def discover_premier_bet_bookmaker():
             return None, str(body["errors"])
 
         matches = []
+        generic_matches = []
+
         for bookmaker in body.get("response", []):
             name = str(bookmaker.get("name", "")).strip()
             compact = normalize(name).replace(" ", "")
+            country = normalize(bookmaker.get("country", ""))
+            explicit_tanzania = (
+                "tanzania" in compact
+                or compact.endswith("premierbettz")
+                or country in {"tanzania", "tz"}
+            )
 
-            if compact in {
-                "premierbet",
-                "premierbettanzania",
-                "premierbettz"
-            }:
+            if compact == "premierbet":
+                generic_matches.append(bookmaker)
+
+            if (
+                compact in {"premierbettanzania", "premierbettz"}
+                or explicit_tanzania
+                and compact.startswith("premierbet")
+            ):
                 matches.append(bookmaker)
 
         if len(matches) == 1:
-            return matches[0], "Bookmaker found"
+            return matches[0], "Tanzania-specific bookmaker listing found"
 
         if len(matches) > 1:
-            exact = [
-                item for item in matches
-                if normalize(item.get("name", "")) == "premier bet"
-            ]
-            if len(exact) == 1:
-                return exact[0], "Exact bookmaker name found"
+            return None, "Multiple Tanzania-specific Premier Bet matches"
 
-            return None, "Multiple Premier Bet bookmaker matches"
+        if generic_matches:
+            return None, (
+                "API-Football lists a generic Premier Bet bookmaker, "
+                "but does not identify it as the Tanzania version. "
+                "It will not be treated as verified PremierBet Tanzania."
+            )
 
         names = [
             str(item.get("name", ""))
             for item in body.get("response", [])
         ]
         return None, (
-            "Premier Bet not found in API-Football bookmaker catalogue. "
+            "PremierBet Tanzania not found in API-Football bookmaker catalogue. "
             f"Search returned: {', '.join(names[:8]) or 'no matches'}"
         )
 
@@ -1045,9 +1056,9 @@ def normalize_odds_market(bet_name, value):
     if "double chance" in name:
         compact = value_key.replace(" ", "").replace("-", "/")
         mapping = {
-            "home/draw": "Home or Draw (1X)",
+            "homedraw": "Home or Draw (1X)",
             "1x": "Home or Draw (1X)",
-            "draw/away": "Away or Draw (X2)",
+            "drawaway": "Away or Draw (X2)",
             "x2": "Away or Draw (X2)"
         }
         if compact in mapping:
@@ -1175,7 +1186,7 @@ def verify_picks_with_premier_bet(picks):
                 continue
 
             probability = float(probability)
-            if probability * 100 < MIN_PROBABILITY:
+            if probability < MIN_PROBABILITY:
                 continue
 
             supported.append((market, probability, details))
@@ -1189,7 +1200,7 @@ def verify_picks_with_premier_bet(picks):
         )
 
         pick["market"] = market
-        pick["probability"] = round(probability * 100, 1)
+        pick["probability"] = round(probability, 1)
         pick["odds"] = details["odds"]
         pick["bookmaker"] = bookmaker.get("name", PREMIER_BET_NAME)
         pick["bookmaker_url"] = PREMIER_BET_URL
@@ -1290,10 +1301,6 @@ def evaluate_market(market, home_goals, away_goals):
         "Away win": away_goals > home_goals,
         "Home or Draw (1X)": home_goals >= away_goals,
         "Away or Draw (X2)": away_goals >= home_goals,
-        "Over 1.5 goals": total >= 2,
-        "Under 3.5 goals": total <= 3,
-        "Over 2.5 goals": total >= 3,
-        "Under 2.5 goals": total <= 2,
         "Both teams to score — Yes": (
             home_goals > 0 and away_goals > 0
         ),
@@ -1301,6 +1308,11 @@ def evaluate_market(market, home_goals, away_goals):
             home_goals == 0 or away_goals == 0
         )
     }
+
+    for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
+        label = str(line)
+        outcomes[f"Over {label} goals"] = total > line
+        outcomes[f"Under {label} goals"] = total < line
 
     return outcomes.get(market)
 
