@@ -21,7 +21,6 @@ footer{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}a{color
 <div class="top"><div class="brand">⚽ BONAFIDE AI</div><div class="status">● DAILY ANALYSIS</div></div>
 <h1>Today's Top 4</h1><div class="sub" id="date">Loading today's report…</div>
 <div id="picks" class="grid"></div>
-<p class="meta" id="bookmaker-note" style="margin-top:12px">Checking PremierBet Tanzania market availability…</p>
 
 <section class="panel" id="performance">
  <h2>Prediction Performance</h2>
@@ -42,7 +41,7 @@ footer{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}a{color
 </section>
 
 <div class="panel" style="margin-top:18px"><strong>Analysis information</strong><p class="meta" id="info">Loading…</p><button onclick="loadData()">Refresh dashboard</button></div>
-<footer>Predictions are statistical estimates, not guarantees or financial advice. A market is marked verified only when a matching PremierBet market and decimal price are returned by the odds provider for that fixture. If verification is unavailable, the website will say so. Hit rate excludes pending and void predictions. Brier score measures probability accuracy (lower is better). BONAFIDE AI does not place bets.</footer>
+<footer>Predictions are statistical estimates, not guarantees or financial advice. Hit rate is calculated only from won and lost predictions; pending and void matches are excluded. Brier score measures probability accuracy (lower is better) and appears after predictions settle. Results are checked through the data provider. Odds are not supplied by this version. BONAFIDE AI does not place bets.</footer>
 </main>
 <script>
 function escapeHTML(value){
@@ -96,15 +95,6 @@ async function loadData(){
   const d=await r.json();
   document.getElementById('date').textContent='Report for '+d.date+' · Generated '+new Date(d.generated_at).toLocaleString();
   document.getElementById('info').textContent=d.fixtures_found+' upcoming fixtures found · '+d.teams_form_checked+' teams checked for recent form · '+d.notice;
-  const bookmaker=d.bookmaker_check || {};
-  const bookmakerNote=document.getElementById('bookmaker-note');
-  if(bookmaker.status==='VERIFIED'){
-   bookmakerNote.textContent='PremierBet Tanzania check: verified markets returned for '+(bookmaker.fixtures_with_markets||0)+' fixture(s). Odds are shown only where a matching market and price were returned.';
-  }else if(bookmaker.status==='NO_MATCHING_MARKETS'){
-   bookmakerNote.textContent='PremierBet Tanzania check: bookmaker was found, but no matching priced markets were returned for today’s candidate fixtures. No unverified bookmaker price is displayed.';
-  }else{
-   bookmakerNote.textContent='PremierBet Tanzania check: not verified by the odds feed. '+(bookmaker.message||'No bookmaker data returned.')+' Model probabilities should not be treated as confirmation that a market is offered.';
-  }
   if(!d.picks.length){
    root.innerHTML='<div class="card">No sufficiently strong picks were found today. The system will not force three weak selections.</div>';
   }else{
@@ -112,10 +102,8 @@ async function loadData(){
     '<div class="rank">PICK 0'+(i+1)+' · '+escapeHTML(p.league)+'</div>'+
     '<div class="teams">'+escapeHTML(p.home)+' <span class="muted">vs</span> '+escapeHTML(p.away)+'</div>'+
     '<div class="market">'+escapeHTML(p.market)+'</div>'+
-    '<div class="prob">'+escapeHTML(p.probability)+'%</div><div class="meta">Model probability · not a guarantee</div>'+
-    '<div class="pill">'+(p.market_availability==='VERIFIED'?'PremierBet odds: '+escapeHTML(p.odds):'PremierBet odds: not verified')+'</div>'+
-    '<p class="meta">'+(p.market_availability==='VERIFIED'?'✓ Matching market and price returned by PremierBet feed.':'⚠ Model-only market: PremierBet availability could not be verified for this fixture.')+'</p>'+
-    '<p><a href="https://premierbet.co.tz/" target="_blank" rel="noopener noreferrer">Open PremierBet Tanzania</a></p>'+
+    '<div class="prob">'+escapeHTML(p.probability)+'%</div><div class="meta">Estimated probability · not a guarantee</div>'+
+    '<div class="pill">Odds: '+escapeHTML(p.odds)+'</div>'+
     '<p class="meta">'+escapeHTML(p.reason)+'</p><p class="meta">'+escapeHTML(p.data_quality)+'<br>Kickoff: '+new Date(p.kickoff).toLocaleString()+'</p>'+
    '</article>').join('');
   }
