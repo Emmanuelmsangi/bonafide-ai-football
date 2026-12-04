@@ -1,20 +1,36 @@
 {
-  "updated_at": "2026-12-04T02:34:38.402271-06:00",
+  "updated_at": "2026-12-04T15:21:16.036222-06:00",
   "summary": {
-    "total_predictions": 8,
-    "settled_predictions": 3,
-    "pending": 5,
-    "won": 3,
-    "lost": 0,
+    "total_predictions": 10,
+    "settled_predictions": 8,
+    "pending": 2,
+    "won": 7,
+    "lost": 1,
     "void": 0,
-    "hit_rate": 100.0,
-    "brier_score": 0.0089,
+    "hit_rate": 87.5,
+    "brier_score": 0.1197,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 5,
-        "settled": 2,
-        "won": 2,
+        "total": 6,
+        "settled": 5,
+        "won": 4,
+        "lost": 1,
+        "hit_rate": 80.0
+      },
+      {
+        "market": "Under 5.5 goals",
+        "total": 1,
+        "settled": 1,
+        "won": 1,
+        "lost": 0,
+        "hit_rate": 100.0
+      },
+      {
+        "market": "Under 3.5 goals",
+        "total": 1,
+        "settled": 1,
+        "won": 1,
         "lost": 0,
         "hit_rate": 100.0
       },
@@ -27,15 +43,7 @@
         "hit_rate": 100.0
       },
       {
-        "market": "Under 5.5 goals",
-        "total": 1,
-        "settled": 0,
-        "won": 0,
-        "lost": 0,
-        "hit_rate": null
-      },
-      {
-        "market": "Under 3.5 goals",
+        "market": "Away or Draw (X2)",
         "total": 1,
         "settled": 0,
         "won": 0,
@@ -45,6 +53,44 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1647402",
+      "date": "2026-12-04",
+      "created_at": "2026-12-04T15:21:16.036222-06:00",
+      "kickoff": "2026-12-04T23:00:00-06:00",
+      "home": "FC Anyang",
+      "away": "Gwangju FC",
+      "league": "K League 1",
+      "market": "Over 1.5 goals",
+      "probability": 79.5,
+      "expected_goals": {
+        "home": 1.08,
+        "away": 1.88
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1556179",
+      "date": "2026-12-04",
+      "created_at": "2026-12-04T15:21:16.036222-06:00",
+      "kickoff": "2026-12-04T23:00:00-06:00",
+      "home": "Tokyo Verdy",
+      "away": "Kyoto Sanga",
+      "league": "J1 League",
+      "market": "Away or Draw (X2)",
+      "probability": 85.1,
+      "expected_goals": {
+        "home": 0.8,
+        "away": 1.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1551908",
       "date": "2026-12-04",
@@ -59,10 +105,13 @@
         "home": 2.64,
         "away": 2.36
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T15:21:16.036222-06:00"
     },
     {
       "fixture_id": "1551164",
@@ -81,10 +130,13 @@
       "bookmaker": "Premier Bet",
       "market_availability": "NOT_VERIFIED",
       "odds": "Not verified",
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T15:21:16.036222-06:00"
     },
     {
       "fixture_id": "1634457",
@@ -100,10 +152,13 @@
         "home": 2.56,
         "away": 2.56
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T15:21:16.036222-06:00"
     },
     {
       "fixture_id": "1565551",
@@ -119,10 +174,13 @@
         "home": 0.84,
         "away": 0.44
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T15:21:16.036222-06:00"
     },
     {
       "fixture_id": "1494824",
@@ -138,10 +196,13 @@
         "home": 2.6,
         "away": 3.48
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 5
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-04T15:21:16.036222-06:00"
     },
     {
       "fixture_id": "1648692",
