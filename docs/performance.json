@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-04T15:21:16.036222-06:00",
+  "updated_at": "2026-12-05T01:14:02.017950-06:00",
   "summary": {
-    "total_predictions": 10,
-    "settled_predictions": 8,
-    "pending": 2,
+    "total_predictions": 15,
+    "settled_predictions": 10,
+    "pending": 5,
     "won": 7,
-    "lost": 1,
+    "lost": 3,
     "void": 0,
-    "hit_rate": 87.5,
-    "brier_score": 0.1197,
+    "hit_rate": 70.0,
+    "brier_score": 0.2314,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 6,
-        "settled": 5,
+        "total": 9,
+        "settled": 6,
         "won": 4,
-        "lost": 1,
-        "hit_rate": 80.0
+        "lost": 2,
+        "hit_rate": 66.7
       },
       {
         "market": "Under 5.5 goals",
@@ -28,7 +28,7 @@
       },
       {
         "market": "Under 3.5 goals",
-        "total": 1,
+        "total": 3,
         "settled": 1,
         "won": 1,
         "lost": 0,
@@ -45,14 +45,109 @@
       {
         "market": "Away or Draw (X2)",
         "total": 1,
-        "settled": 0,
+        "settled": 1,
         "won": 0,
-        "lost": 0,
-        "hit_rate": null
+        "lost": 1,
+        "hit_rate": 0.0
       }
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1640895",
+      "date": "2026-12-05",
+      "created_at": "2026-12-05T01:14:02.017950-06:00",
+      "kickoff": "2026-12-05T04:30:00-06:00",
+      "home": "Polokwane City U23",
+      "away": "Kaizer Chiefs U23",
+      "league": "Diski Challenge",
+      "market": "Under 3.5 goals",
+      "probability": 93.7,
+      "expected_goals": {
+        "home": 0.64,
+        "away": 0.84
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1629501",
+      "date": "2026-12-05",
+      "created_at": "2026-12-05T01:14:02.017950-06:00",
+      "kickoff": "2026-12-05T06:00:00-06:00",
+      "home": "İstanbul Başakşehir U19",
+      "away": "Fenerbahce U19",
+      "league": "U19 league",
+      "market": "Over 1.5 goals",
+      "probability": 93.8,
+      "expected_goals": {
+        "home": 2.4,
+        "away": 2.08
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1584103",
+      "date": "2026-12-05",
+      "created_at": "2026-12-05T01:14:02.017950-06:00",
+      "kickoff": "2026-12-05T07:00:00-06:00",
+      "home": "Würzburger Kickers",
+      "away": "FC Viktoria Köln",
+      "league": "3. Liga",
+      "market": "Over 1.5 goals",
+      "probability": 92.7,
+      "expected_goals": {
+        "home": 1.2,
+        "away": 3.08
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1580822",
+      "date": "2026-12-05",
+      "created_at": "2026-12-05T01:14:02.017950-06:00",
+      "kickoff": "2026-12-05T08:00:00-06:00",
+      "home": "Ynyshir Albions",
+      "away": "Afan Lido",
+      "league": "FAW Championship",
+      "market": "Over 1.5 goals",
+      "probability": 93.8,
+      "expected_goals": {
+        "home": 2.56,
+        "away": 1.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1563309",
+      "date": "2026-12-05",
+      "created_at": "2026-12-05T01:14:02.017950-06:00",
+      "kickoff": "2026-12-05T06:30:00-06:00",
+      "home": "Watford",
+      "away": "Millwall",
+      "league": "Championship",
+      "market": "Under 3.5 goals",
+      "probability": 94.2,
+      "expected_goals": {
+        "home": 0.92,
+        "away": 0.52
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1647402",
       "date": "2026-12-04",
@@ -67,10 +162,13 @@
         "home": 1.08,
         "away": 1.88
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-05T01:14:02.017950-06:00"
     },
     {
       "fixture_id": "1556179",
@@ -86,10 +184,13 @@
         "home": 0.8,
         "away": 1.92
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-05T01:14:02.017950-06:00"
     },
     {
       "fixture_id": "1551908",
