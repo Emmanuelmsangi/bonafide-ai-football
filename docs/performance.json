@@ -1,26 +1,26 @@
 {
-  "updated_at": "2026-12-06T06:57:17.484943-06:00",
+  "updated_at": "2026-12-06T12:22:51.363434-06:00",
   "summary": {
-    "total_predictions": 33,
-    "settled_predictions": 20,
-    "pending": 13,
-    "won": 15,
-    "lost": 5,
+    "total_predictions": 43,
+    "settled_predictions": 27,
+    "pending": 16,
+    "won": 19,
+    "lost": 8,
     "void": 0,
-    "hit_rate": 75.0,
-    "brier_score": 0.1973,
+    "hit_rate": 70.4,
+    "brier_score": 0.2416,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 22,
-        "settled": 11,
-        "won": 9,
-        "lost": 2,
-        "hit_rate": 81.8
+        "total": 25,
+        "settled": 16,
+        "won": 12,
+        "lost": 4,
+        "hit_rate": 75.0
       },
       {
         "market": "Under 3.5 goals",
-        "total": 5,
+        "total": 11,
         "settled": 5,
         "won": 4,
         "lost": 1,
@@ -29,10 +29,10 @@
       {
         "market": "Away or Draw (X2)",
         "total": 4,
-        "settled": 2,
-        "won": 0,
-        "lost": 2,
-        "hit_rate": 0.0
+        "settled": 4,
+        "won": 1,
+        "lost": 3,
+        "hit_rate": 25.0
       },
       {
         "market": "Under 5.5 goals",
@@ -44,7 +44,7 @@
       },
       {
         "market": "Home or Draw (1X)",
-        "total": 1,
+        "total": 2,
         "settled": 1,
         "won": 1,
         "lost": 0,
@@ -53,6 +53,196 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1653638",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T17:30:00-06:00",
+      "home": "Once Caldas",
+      "away": "Santa Fe",
+      "league": "Primera A",
+      "market": "Under 3.5 goals",
+      "probability": 87.1,
+      "expected_goals": {
+        "home": 0.6,
+        "away": 1.32
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653637",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T17:30:00-06:00",
+      "home": "Independiente Medellin",
+      "away": "Atletico Nacional",
+      "league": "Primera A",
+      "market": "Under 3.5 goals",
+      "probability": 85.0,
+      "expected_goals": {
+        "home": 0.92,
+        "away": 1.12
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653411",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T19:00:00-06:00",
+      "home": "Rosario Central",
+      "away": "Boca Juniors",
+      "league": "Liga Profesional Argentina",
+      "market": "Under 3.5 goals",
+      "probability": 78.7,
+      "expected_goals": {
+        "home": 1.32,
+        "away": 1.04
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653410",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T16:00:00-06:00",
+      "home": "River Plate",
+      "away": "Independiente",
+      "league": "Liga Profesional Argentina",
+      "market": "Under 3.5 goals",
+      "probability": 83.5,
+      "expected_goals": {
+        "home": 1.24,
+        "away": 0.88
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653369",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T18:00:00-06:00",
+      "home": "Tristan Suarez",
+      "away": "Colon Santa Fe",
+      "league": "Primera Nacional",
+      "market": "Under 3.5 goals",
+      "probability": 96.3,
+      "expected_goals": {
+        "home": 0.24,
+        "away": 1.0
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653368",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T16:00:00-06:00",
+      "home": "Atlanta",
+      "away": "Deportivo Madryn",
+      "league": "Primera Nacional",
+      "market": "Under 3.5 goals",
+      "probability": 84.2,
+      "expected_goals": {
+        "home": 0.68,
+        "away": 1.4
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1584094",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T12:30:00-06:00",
+      "home": "Alemannia Aachen",
+      "away": "Havelse",
+      "league": "3. Liga",
+      "market": "Home or Draw (1X)",
+      "probability": 85.9,
+      "expected_goals": {
+        "home": 2.08,
+        "away": 0.84
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1570475",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T14:00:00-06:00",
+      "home": "Atletico Madrid",
+      "away": "Real Betis",
+      "league": "La Liga",
+      "market": "Over 1.5 goals",
+      "probability": 82.4,
+      "expected_goals": {
+        "home": 1.6,
+        "away": 1.56
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1550217",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T13:45:00-06:00",
+      "home": "AC Milan",
+      "away": "Parma",
+      "league": "Serie A",
+      "market": "Over 1.5 goals",
+      "probability": 86.6,
+      "expected_goals": {
+        "home": 2.36,
+        "away": 1.16
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1505579",
+      "date": "2026-12-06",
+      "created_at": "2026-12-06T12:22:51.363434-06:00",
+      "kickoff": "2026-12-06T15:00:00-06:00",
+      "home": "Cobresal",
+      "away": "Colo Colo",
+      "league": "Primera División",
+      "market": "Over 1.5 goals",
+      "probability": 87.8,
+      "expected_goals": {
+        "home": 1.24,
+        "away": 2.4
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1649296",
       "date": "2026-12-06",
@@ -86,10 +276,13 @@
         "home": 0.8,
         "away": 2.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 3,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1551915",
@@ -105,10 +298,13 @@
         "home": 3.4,
         "away": 1.56
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 0,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1551907",
@@ -143,10 +339,13 @@
         "home": 2.48,
         "away": 1.48
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1549074",
@@ -162,10 +361,13 @@
         "home": 2.68,
         "away": 1.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 0,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1494825",
@@ -181,10 +383,13 @@
         "home": 1.4,
         "away": 2.52
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1494822",
@@ -263,10 +468,13 @@
         "home": 0.56,
         "away": 2.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "NS",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1552243",
@@ -282,10 +490,13 @@
         "home": 2.28,
         "away": 2.12
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 4,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:22:51.363434-06:00"
     },
     {
       "fixture_id": "1551505",
