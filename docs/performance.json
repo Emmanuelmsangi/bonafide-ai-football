@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-06T12:22:51.363434-06:00",
+  "updated_at": "2026-12-06T12:26:15.534408-06:00",
   "summary": {
     "total_predictions": 43,
-    "settled_predictions": 27,
-    "pending": 16,
-    "won": 19,
-    "lost": 8,
+    "settled_predictions": 30,
+    "pending": 13,
+    "won": 21,
+    "lost": 9,
     "void": 0,
-    "hit_rate": 70.4,
-    "brier_score": 0.2416,
+    "hit_rate": 70.0,
+    "brier_score": 0.2463,
     "by_market": [
       {
         "market": "Over 1.5 goals",
         "total": 25,
-        "settled": 16,
-        "won": 12,
-        "lost": 4,
-        "hit_rate": 75.0
+        "settled": 19,
+        "won": 14,
+        "lost": 5,
+        "hit_rate": 73.7
       },
       {
         "market": "Under 3.5 goals",
@@ -257,10 +257,13 @@
         "home": 2.12,
         "away": 2.12
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 0,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:26:15.534408-06:00"
     },
     {
       "fixture_id": "1552246",
@@ -320,10 +323,13 @@
         "home": 1.2,
         "away": 2.84
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:26:15.534408-06:00"
     },
     {
       "fixture_id": "1550223",
@@ -405,10 +411,13 @@
         "home": 2.0,
         "away": 2.36
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-06T12:26:15.534408-06:00"
     },
     {
       "fixture_id": "1651384",
