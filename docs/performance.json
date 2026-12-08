@@ -1,30 +1,30 @@
 {
-  "updated_at": "2026-12-08T12:13:50.015445-06:00",
+  "updated_at": "2026-12-08T14:54:31.222593-06:00",
   "summary": {
-    "total_predictions": 54,
-    "settled_predictions": 47,
+    "total_predictions": 57,
+    "settled_predictions": 50,
     "pending": 7,
-    "won": 35,
-    "lost": 12,
+    "won": 37,
+    "lost": 13,
     "void": 0,
-    "hit_rate": 74.5,
-    "brier_score": 0.2097,
+    "hit_rate": 74.0,
+    "brier_score": 0.213,
     "by_market": [
       {
         "market": "Over 1.5 goals",
         "total": 33,
-        "settled": 27,
-        "won": 20,
+        "settled": 29,
+        "won": 22,
         "lost": 7,
-        "hit_rate": 74.1
+        "hit_rate": 75.9
       },
       {
         "market": "Under 3.5 goals",
-        "total": 14,
-        "settled": 13,
+        "total": 17,
+        "settled": 14,
         "won": 11,
-        "lost": 2,
-        "hit_rate": 84.6
+        "lost": 3,
+        "hit_rate": 78.6
       },
       {
         "market": "Away or Draw (X2)",
@@ -54,6 +54,63 @@
   },
   "predictions": [
     {
+      "fixture_id": "1654257",
+      "date": "2026-12-08",
+      "created_at": "2026-12-08T14:54:31.222593-06:00",
+      "kickoff": "2026-12-08T16:00:00-06:00",
+      "home": "Talleres Córdoba Res.",
+      "away": "Boca Juniors Res.",
+      "league": "Reserve League",
+      "market": "Under 3.5 goals",
+      "probability": 87.8,
+      "expected_goals": {
+        "home": 0.88,
+        "away": 1.0
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1653978",
+      "date": "2026-12-08",
+      "created_at": "2026-12-08T14:54:31.222593-06:00",
+      "kickoff": "2026-12-08T19:15:00-06:00",
+      "home": "Millonarios",
+      "away": "Deportivo Cali",
+      "league": "Primera A",
+      "market": "Under 3.5 goals",
+      "probability": 84.2,
+      "expected_goals": {
+        "home": 1.32,
+        "away": 0.76
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1607888",
+      "date": "2026-12-08",
+      "created_at": "2026-12-08T14:54:31.222593-06:00",
+      "kickoff": "2026-12-08T07:00:00-06:00",
+      "home": "Willem II U21",
+      "away": "Go Ahead Eagles U21",
+      "league": "U21 Divisie 1",
+      "market": "Under 3.5 goals",
+      "probability": 77.9,
+      "expected_goals": {
+        "home": 1.16,
+        "away": 1.24
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": "NS",
+      "settled_at": null
+    },
+    {
       "fixture_id": "1635615",
       "date": "2026-12-08",
       "created_at": "2026-12-08T12:13:50.015445-06:00",
@@ -69,7 +126,7 @@
       },
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "HT",
       "settled_at": null
     },
     {
@@ -86,10 +143,13 @@
         "home": 0.8,
         "away": 1.04
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 4,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-08T14:54:31.222593-06:00"
     },
     {
       "fixture_id": "1652078",
@@ -105,10 +165,13 @@
         "home": 2.36,
         "away": 1.52
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 5,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-08T14:54:31.222593-06:00"
     },
     {
       "fixture_id": "1635744",
@@ -124,10 +187,13 @@
         "home": 3.16,
         "away": 1.6
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "1H",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-08T14:54:31.222593-06:00"
     },
     {
       "fixture_id": "1607860",
@@ -164,7 +230,7 @@
       },
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "2H",
       "settled_at": null
     },
     {
