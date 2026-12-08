@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T01:01:16.023346-06:00",
+  "updated_at": "2026-12-08T12:13:50.015445-06:00",
   "summary": {
-    "total_predictions": 53,
+    "total_predictions": 54,
     "settled_predictions": 47,
-    "pending": 6,
+    "pending": 7,
     "won": 35,
     "lost": 12,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 32,
+        "total": 33,
         "settled": 27,
         "won": 20,
         "lost": 7,
@@ -53,6 +53,25 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1635615",
+      "date": "2026-12-08",
+      "created_at": "2026-12-08T12:13:50.015445-06:00",
+      "kickoff": "2026-12-08T14:00:00-06:00",
+      "home": "AS Roma",
+      "away": "Sporting CP",
+      "league": "UEFA Champions League",
+      "market": "Over 1.5 goals",
+      "probability": 88.2,
+      "expected_goals": {
+        "home": 2.16,
+        "away": 1.52
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1652080",
       "date": "2026-12-08",
@@ -107,7 +126,7 @@
       },
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "1H",
       "settled_at": null
     },
     {
@@ -126,7 +145,7 @@
       },
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "NS",
       "settled_at": null
     },
     {
