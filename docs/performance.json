@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-09T01:07:55.373878-06:00",
+  "updated_at": "2026-12-09T04:05:19.326319-06:00",
   "summary": {
-    "total_predictions": 62,
+    "total_predictions": 63,
     "settled_predictions": 54,
-    "pending": 8,
+    "pending": 9,
     "won": 38,
     "lost": 16,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 37,
+        "total": 38,
         "settled": 31,
         "won": 22,
         "lost": 9,
@@ -53,6 +53,25 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1635706",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T04:05:19.326319-06:00",
+      "kickoff": "2026-12-09T14:00:00-06:00",
+      "home": "PSV Eindhoven",
+      "away": "Atletico Madrid",
+      "league": "UEFA Champions League",
+      "market": "Over 1.5 goals",
+      "probability": 90.5,
+      "expected_goals": {
+        "home": 1.92,
+        "away": 2.04
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1650658",
       "date": "2026-12-09",
@@ -107,7 +126,7 @@
       },
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "1H",
       "settled_at": null
     },
     {
