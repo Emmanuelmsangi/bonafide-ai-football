@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-08T17:53:44.159212-06:00",
+  "updated_at": "2026-12-09T01:07:55.373878-06:00",
   "summary": {
-    "total_predictions": 57,
-    "settled_predictions": 52,
-    "pending": 5,
-    "won": 37,
-    "lost": 15,
+    "total_predictions": 62,
+    "settled_predictions": 54,
+    "pending": 8,
+    "won": 38,
+    "lost": 16,
     "void": 0,
-    "hit_rate": 71.2,
-    "brier_score": 0.2359,
+    "hit_rate": 70.4,
+    "brier_score": 0.2405,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 33,
+        "total": 37,
         "settled": 31,
         "won": 22,
         "lost": 9,
@@ -20,11 +20,11 @@
       },
       {
         "market": "Under 3.5 goals",
-        "total": 17,
-        "settled": 14,
-        "won": 11,
-        "lost": 3,
-        "hit_rate": 78.6
+        "total": 18,
+        "settled": 16,
+        "won": 12,
+        "lost": 4,
+        "hit_rate": 75.0
       },
       {
         "market": "Away or Draw (X2)",
@@ -54,6 +54,101 @@
   },
   "predictions": [
     {
+      "fixture_id": "1650658",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T01:07:55.373878-06:00",
+      "kickoff": "2026-12-09T04:45:00-06:00",
+      "home": "North District U22",
+      "away": "Kitchee U22",
+      "league": "Premier League U22",
+      "market": "Over 1.5 goals",
+      "probability": 91.1,
+      "expected_goals": {
+        "home": 1.4,
+        "away": 2.64
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1649282",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T01:07:55.373878-06:00",
+      "kickoff": "2026-12-09T07:30:00-06:00",
+      "home": "Assabah SC",
+      "away": "Al Ahli Tripoli",
+      "league": "Premier League",
+      "market": "Over 1.5 goals",
+      "probability": 91.4,
+      "expected_goals": {
+        "home": 1.4,
+        "away": 2.68
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1646413",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T01:07:55.373878-06:00",
+      "kickoff": "2026-12-09T03:30:00-06:00",
+      "home": "Machida Zelvia",
+      "away": "Tokyo Verdy",
+      "league": "Emperor Cup",
+      "market": "Under 3.5 goals",
+      "probability": 93.2,
+      "expected_goals": {
+        "home": 1.0,
+        "away": 0.52
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1637406",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T01:07:55.373878-06:00",
+      "kickoff": "2026-12-09T07:00:00-06:00",
+      "home": "Arsenal U19",
+      "away": "Real Madrid U19",
+      "league": "UEFA Youth League",
+      "market": "Over 1.5 goals",
+      "probability": 90.8,
+      "expected_goals": {
+        "home": 1.48,
+        "away": 2.52
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1635680",
+      "date": "2026-12-09",
+      "created_at": "2026-12-09T01:07:55.373878-06:00",
+      "kickoff": "2026-12-09T14:00:00-06:00",
+      "home": "Lens",
+      "away": "Bodo/Glimt",
+      "league": "UEFA Champions League",
+      "market": "Over 1.5 goals",
+      "probability": 95.0,
+      "expected_goals": {
+        "home": 1.0,
+        "away": 3.8
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "1654257",
       "date": "2026-12-08",
       "created_at": "2026-12-08T14:54:31.222593-06:00",
@@ -67,10 +162,13 @@
         "home": 0.88,
         "away": 1.0
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "2H",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-09T01:07:55.373878-06:00"
     },
     {
       "fixture_id": "1653978",
@@ -86,10 +184,13 @@
         "home": 1.32,
         "away": 0.76
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-09T01:07:55.373878-06:00"
     },
     {
       "fixture_id": "1607888",
