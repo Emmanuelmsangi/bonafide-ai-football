@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-09T21:55:17.416093-06:00",
+  "updated_at": "2026-12-10T01:00:52.908517-06:00",
   "summary": {
-    "total_predictions": 63,
+    "total_predictions": 68,
     "settled_predictions": 60,
-    "pending": 3,
+    "pending": 8,
     "won": 43,
     "lost": 17,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 38,
+        "total": 40,
         "settled": 36,
         "won": 27,
         "lost": 9,
@@ -20,7 +20,7 @@
       },
       {
         "market": "Under 3.5 goals",
-        "total": 18,
+        "total": 19,
         "settled": 17,
         "won": 12,
         "lost": 5,
@@ -28,7 +28,7 @@
       },
       {
         "market": "Away or Draw (X2)",
-        "total": 4,
+        "total": 5,
         "settled": 4,
         "won": 1,
         "lost": 3,
@@ -36,7 +36,7 @@
       },
       {
         "market": "Home or Draw (1X)",
-        "total": 2,
+        "total": 3,
         "settled": 2,
         "won": 2,
         "lost": 0,
@@ -53,6 +53,101 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1636470",
+      "date": "2026-12-10",
+      "created_at": "2026-12-10T01:00:52.908517-06:00",
+      "kickoff": "2026-12-10T14:00:00-06:00",
+      "home": "St. Truiden",
+      "away": "Ajax",
+      "league": "UEFA Europa Conference League",
+      "market": "Over 1.5 goals",
+      "probability": 90.2,
+      "expected_goals": {
+        "home": 1.68,
+        "away": 2.24
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1636323",
+      "date": "2026-12-10",
+      "created_at": "2026-12-10T01:00:52.908517-06:00",
+      "kickoff": "2026-12-10T11:45:00-06:00",
+      "home": "Rennes",
+      "away": "Dinamo Zagreb",
+      "league": "UEFA Europa League",
+      "market": "Away or Draw (X2)",
+      "probability": 89.3,
+      "expected_goals": {
+        "home": 0.92,
+        "away": 2.64
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1636209",
+      "date": "2026-12-10",
+      "created_at": "2026-12-10T01:00:52.908517-06:00",
+      "kickoff": "2026-12-10T14:00:00-06:00",
+      "home": "AC Milan",
+      "away": "Sunderland",
+      "league": "UEFA Europa League",
+      "market": "Home or Draw (1X)",
+      "probability": 88.0,
+      "expected_goals": {
+        "home": 1.96,
+        "away": 0.68
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1612297",
+      "date": "2026-12-10",
+      "created_at": "2026-12-10T01:00:52.908517-06:00",
+      "kickoff": "2026-12-10T12:00:00-06:00",
+      "home": "Abu Qair Semad",
+      "away": "Smouha SC",
+      "league": "Premier League",
+      "market": "Under 3.5 goals",
+      "probability": 92.1,
+      "expected_goals": {
+        "home": 0.4,
+        "away": 1.2
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1603101",
+      "date": "2026-12-10",
+      "created_at": "2026-12-10T01:00:52.908517-06:00",
+      "kickoff": "2026-12-10T08:45:00-06:00",
+      "home": "Al-Faisaly FC",
+      "away": "Al Khaleej Saihat",
+      "league": "Pro League",
+      "market": "Over 1.5 goals",
+      "probability": 89.9,
+      "expected_goals": {
+        "home": 1.68,
+        "away": 2.2
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1635706",
       "date": "2026-12-09",
