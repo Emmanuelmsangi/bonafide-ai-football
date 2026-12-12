@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-12T04:04:22.206601-06:00",
+  "updated_at": "2026-12-12T04:11:23.332827-06:00",
   "summary": {
-    "total_predictions": 79,
+    "total_predictions": 81,
     "settled_predictions": 72,
-    "pending": 7,
+    "pending": 9,
     "won": 51,
     "lost": 21,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 48,
+        "total": 50,
         "settled": 42,
         "won": 32,
         "lost": 10,
@@ -53,6 +53,44 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "1622023",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T04:11:23.332827-06:00",
+      "kickoff": "2026-12-12T05:00:00-06:00",
+      "home": "Chelsea U18",
+      "away": "Southampton U18",
+      "league": "U18 Premier League - South",
+      "market": "Over 1.5 goals",
+      "probability": 81.9,
+      "expected_goals": {
+        "home": 2.57,
+        "away": 1.37
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1557091",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T04:11:23.332827-06:00",
+      "kickoff": "2026-12-12T09:00:00-06:00",
+      "home": "Alloa Athletic",
+      "away": "Ross County",
+      "league": "League One",
+      "market": "Over 1.5 goals",
+      "probability": 81.7,
+      "expected_goals": {
+        "home": 1.29,
+        "away": 2.6
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "1557092",
       "date": "2026-12-12",
