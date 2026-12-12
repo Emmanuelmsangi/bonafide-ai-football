@@ -1267,6 +1267,39 @@ def update_performance_tracker(new_picks, now):
 
     return tracker
 
+def get_market_calibration():
+    """
+    Build a conservative, market-specific adjustment from prior settled picks.
+    Only markets with at least 10 settled results are calibrated.
+    """
+    try:
+        with open(PERFORMANCE_FILE, "r", encoding="utf-8") as file:
+            history = json.load(file)
+        predictions = history.get("predictions", []) if isinstance(history, dict) else []
+    except (OSError, json.JSONDecodeError):
+        predictions = []
+
+    calibration = {}
+    supported_markets = {"Over 1.5 goals", "Under 3.5 goals"}
+    for market in supported_markets:
+        settled = [
+            item for item in predictions
+            if item.get("market") == market
+            and item.get("status") in {"WON", "LOST"}
+        ]
+        if len(settled) >= 10:
+            wins = sum(item.get("status") == "WON" for item in settled)
+            calibration[market] = {
+                "hit_rate": wins / len(settled),
+                "sample": len(settled)
+            }
+    print("Historical market calibration: " + str({
+        key: {"hit_rate": round(value["hit_rate"] * 100, 1), "sample": value["sample"]}
+        for key, value in calibration.items()
+    }))
+    return calibration
+
+
 # ============================================================
 # MAIN ANALYSIS
 # ============================================================
@@ -1337,6 +1370,7 @@ def main():
                 examples[category].append(message)
 
     picks = []
+    market_calibration = get_market_calibration()
 
     fixtures_skipped = 0
     teams_checked = set()
@@ -1539,12 +1573,45 @@ def main():
 
             diagnostic["fixtures_analyzed"] += 1
 
-            market, probability = max(
-                probabilities.items(),
-                key=lambda item: item[1]
+            # Only retain markets with meaningful historical evidence.
+            # Away-or-Draw is excluded because its current settled hit rate is
+            # only 20% (1 win from 5); the other low-sample markets are not
+            # promoted until they have a larger track record.
+            recommendation_markets = {
+                market_name: probabilities[market_name]
+                for market_name in ("Over 1.5 goals", "Under 3.5 goals")
+            }
+
+            eligible_markets = []
+            for market_name, raw_probability in recommendation_markets.items():
+                market_history = market_calibration.get(market_name)
+                if not market_history:
+                    continue
+
+                # Blend the model estimate with observed historical performance.
+                # This is a cautious interim adjustment, not a fully validated
+                # statistical calibration model.
+                calibrated_probability = (
+                    0.40 * raw_probability
+                    + 0.60 * market_history["hit_rate"]
+                )
+                eligible_markets.append((
+                    market_name,
+                    raw_probability,
+                    calibrated_probability,
+                    market_history["sample"]
+                ))
+
+            if not eligible_markets:
+                continue
+
+            market, raw_probability, probability, calibration_sample = max(
+                eligible_markets,
+                key=lambda item: item[2]
             )
 
             probability_percent = probability * 100
+            raw_probability_percent = raw_probability * 100
 
             if probability_percent < MIN_PROBABILITY:
                 continue
@@ -1572,6 +1639,9 @@ def main():
                     1
                 ),
 
+                "raw_model_probability": round(raw_probability_percent, 1),
+                "calibration_sample": calibration_sample,
+
                 "odds": "Not available",
 
                 "all_probabilities": {
@@ -1585,7 +1655,8 @@ def main():
                 },
 
                 "data_quality": (
-                    "Last five completed matches across available competitions"
+                    "Last five completed matches across available competitions; "
+                    "probability adjusted using prior settled results for this market"
                 ),
 
                 "form_source": {
@@ -1599,10 +1670,10 @@ def main():
                 },
 
                 "reason": (
-                    "Estimated using each team's last five "
-                    "completed matches across available competitions. "
-                    f"Expected goals: "
-                    f"{home_xg:.2f} - {away_xg:.2f}."
+                    "Estimated using each team's last five completed matches. "
+                    f"Expected goals: {home_xg:.2f} - {away_xg:.2f}. "
+                    f"Adjusted using {calibration_sample} prior settled predictions "
+                    f"for {market}."
                 )
             })
 
@@ -1652,7 +1723,7 @@ def main():
     print("=" * 60)
 
     # --------------------------------------------------------
-    # RANK TOP THREE PICKS
+    # RANK THE FIVE MOST RELIABLE PICKS
     # --------------------------------------------------------
 
     picks.sort(
@@ -1694,11 +1765,10 @@ def main():
         "diagnostic_examples": examples,
 
         "notice": (
-            "Probabilities are statistical model estimates, "
-            "not guarantees. The model uses each team's last "
-            "five completed matches across available competitions. "
-            "Historical coverage and team-name matching may vary. "
-            "Odds are not supplied by this version."
+            "Probabilities are conservative estimates blended with prior settled performance "
+            "for Over 1.5 and Under 3.5 goals only. Away-or-Draw is excluded pending review. "
+            "The model uses each team's last five completed matches across available competitions. "
+            "Historical coverage and team-name matching may vary. Odds are not supplied."
         )
     }
 
