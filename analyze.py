@@ -39,7 +39,7 @@ DATA_ZIP_URL = (
 
 MIN_PROBABILITY = 62.0
 MAX_FIXTURES = 500
-REQUIRED_FORM_MATCHES = 5
+REQUIRED_FORM_MATCHES = 7
 
 HEADERS = {
     "User-Agent": "BONAFIDE-AI-Football-Predictor/2.0"
@@ -1655,7 +1655,7 @@ def main():
                 },
 
                 "data_quality": (
-                    "Last five completed matches across available competitions; "
+                    "Last seven completed matches across available competitions; "
                     "probability adjusted using prior settled results for this market"
                 ),
 
@@ -1670,7 +1670,7 @@ def main():
                 },
 
                 "reason": (
-                    "Estimated using each team's last five completed matches. "
+                    "Estimated using each team's last seven completed matches. "
                     f"Expected goals: {home_xg:.2f} - {away_xg:.2f}. "
                     f"Adjusted using {calibration_sample} prior settled predictions "
                     f"for {market}."
@@ -1767,7 +1767,7 @@ def main():
         "notice": (
             "Probabilities are conservative estimates blended with prior settled performance "
             "for Over 1.5 and Under 3.5 goals only. Away-or-Draw is excluded pending review. "
-            "The model uses each team's last five completed matches across available competitions. "
+            "The model uses each team's last seven completed matches across available competitions. "
             "Historical coverage and team-name matching may vary. Odds are not supplied."
         )
     }
