@@ -1,34 +1,34 @@
 {
-  "updated_at": "2026-12-11T00:57:40.597556-06:00",
+  "updated_at": "2026-12-12T00:20:46.941977-06:00",
   "summary": {
-    "total_predictions": 73,
-    "settled_predictions": 67,
+    "total_predictions": 78,
+    "settled_predictions": 72,
     "pending": 6,
-    "won": 49,
-    "lost": 18,
+    "won": 51,
+    "lost": 21,
     "void": 0,
-    "hit_rate": 73.1,
-    "brier_score": 0.2207,
+    "hit_rate": 70.8,
+    "brier_score": 0.2421,
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 43,
-        "settled": 39,
-        "won": 30,
-        "lost": 9,
-        "hit_rate": 76.9
+        "total": 47,
+        "settled": 42,
+        "won": 32,
+        "lost": 10,
+        "hit_rate": 76.2
       },
       {
         "market": "Under 3.5 goals",
         "total": 21,
-        "settled": 19,
+        "settled": 21,
         "won": 14,
-        "lost": 5,
-        "hit_rate": 73.7
+        "lost": 7,
+        "hit_rate": 66.7
       },
       {
         "market": "Away or Draw (X2)",
-        "total": 5,
+        "total": 6,
         "settled": 5,
         "won": 1,
         "lost": 4,
@@ -54,6 +54,101 @@
   },
   "predictions": [
     {
+      "fixture_id": "1621108",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T00:20:46.941977-06:00",
+      "kickoff": "2026-12-12T06:00:00-06:00",
+      "home": "Southampton U21",
+      "away": "Stoke City U21",
+      "league": "Premier League 2 Division One",
+      "market": "Over 1.5 goals",
+      "probability": 94.5,
+      "expected_goals": {
+        "home": 2.88,
+        "away": 1.76
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1584111",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T00:20:46.941977-06:00",
+      "kickoff": "2026-12-12T07:00:00-06:00",
+      "home": "Havelse",
+      "away": "Hoffenheim II",
+      "league": "3. Liga",
+      "market": "Away or Draw (X2)",
+      "probability": 92.2,
+      "expected_goals": {
+        "home": 0.84,
+        "away": 2.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1580710",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T00:20:46.941977-06:00",
+      "kickoff": "2026-12-12T08:00:00-06:00",
+      "home": "Ynyshir Albions",
+      "away": "Aberystwyth Town",
+      "league": "FAW Championship",
+      "market": "Over 1.5 goals",
+      "probability": 94.3,
+      "expected_goals": {
+        "home": 1.68,
+        "away": 2.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1575254",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T00:20:46.941977-06:00",
+      "kickoff": "2026-12-12T08:30:00-06:00",
+      "home": "1. FC Köln",
+      "away": "RB Leipzig",
+      "league": "Bundesliga",
+      "market": "Over 1.5 goals",
+      "probability": 94.2,
+      "expected_goals": {
+        "home": 1.92,
+        "away": 2.64
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "1557830",
+      "date": "2026-12-12",
+      "created_at": "2026-12-12T00:20:46.941977-06:00",
+      "kickoff": "2026-12-12T09:00:00-06:00",
+      "home": "Clyde",
+      "away": "Elgin City",
+      "league": "League Two",
+      "market": "Over 1.5 goals",
+      "probability": 94.8,
+      "expected_goals": {
+        "home": 3.28,
+        "away": 1.44
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "1651754",
       "date": "2026-12-11",
       "created_at": "2026-12-11T00:23:05.753214-06:00",
@@ -67,10 +162,13 @@
         "home": 0.88,
         "away": 0.68
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 3,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-12T00:20:46.941977-06:00"
     },
     {
       "fixture_id": "1651267",
@@ -86,10 +184,13 @@
         "home": 2.36,
         "away": 2.36
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-12T00:20:46.941977-06:00"
     },
     {
       "fixture_id": "1584112",
@@ -105,10 +206,13 @@
         "home": 2.96,
         "away": 1.32
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-12T00:20:46.941977-06:00"
     },
     {
       "fixture_id": "1551922",
@@ -124,10 +228,13 @@
         "home": 1.16,
         "away": 3.08
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-12T00:20:46.941977-06:00"
     },
     {
       "fixture_id": "1551511",
@@ -143,10 +250,13 @@
         "home": 0.68,
         "away": 0.6
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 4,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-12T00:20:46.941977-06:00"
     },
     {
       "fixture_id": "1636470",
