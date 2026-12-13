@@ -19,8 +19,11 @@ import requests
 # BONAFIDE AI - CROSS-COMPETITION FOOTBALL ANALYSIS
 # ============================================================
 
-API_URL = "https://v3.football.api-sports.io"
-API_KEY = os.getenv("APISPORTS_KEY", "").strip()
+API_URL = "https://api.sportstatsapi.com/api/v1"
+API_KEY = os.getenv("SPORTSTATS_API_KEY", "").strip()
+SPORTSTATS_MATCHES_URL = f"{API_URL}/soccer/matches"
+SPORTSTATS_ATTRIBUTION_URL = "https://sportstatsapi.com"
+MAX_MATCH_PAGES = 20
 
 TIMEZONE = os.getenv("TIMEZONE", "America/Chicago")
 OUTPUT_FILE = "docs/data.json"
@@ -77,43 +80,98 @@ def download(url, timeout=120):
 
 
 # ============================================================
-# API-FOOTBALL FIXTURES
+# SPORTSTATSAPI FIXTURES AND RESULTS
 # ============================================================
 
-def get_today_fixtures(date):
-
+def fetch_sportstats_matches(date_from, date_to):
+    """Fetch paginated fixtures/results once for analysis and settlement."""
     if not API_KEY:
         raise RuntimeError(
-            "APISPORTS_KEY is missing. "
+            "SPORTSTATS_API_KEY is missing. "
             "Check GitHub Settings > Secrets and variables > Actions."
         )
-
-    response = requests.get(
-        f"{API_URL}/fixtures",
-        headers={"x-apisports-key": API_KEY},
-        params={
-            "date": date,
-            "timezone": TIMEZONE
-        },
-        timeout=45
-    )
-
-    response.raise_for_status()
-
-    data = response.json()
-
-    if data.get("errors"):
-        raise RuntimeError(
-            f"API-Football error: {data['errors']}"
+    matches = []
+    offset = 0
+    for page in range(MAX_MATCH_PAGES):
+        response = requests.get(
+            SPORTSTATS_MATCHES_URL,
+            headers={"Authorization": f"Bearer {API_KEY}"},
+            params={"date_from": date_from, "date_to": date_to,
+                    "limit": 100, "offset": offset, "order": "asc"},
+            timeout=45
         )
+        response.raise_for_status()
+        body = response.json()
+        if body.get("success") is False:
+            raise RuntimeError(
+                f"SportStatsAPI unsuccessful response: "
+                f"{body.get('error') or body.get('message') or body}"
+            )
+        page_matches = body.get("data", [])
+        if not isinstance(page_matches, list):
+            raise RuntimeError("SportStatsAPI response 'data' was not a list.")
+        matches.extend(page_matches)
+        meta = body.get("meta") or {}
+        if not meta.get("has_more") or not page_matches:
+            break
+        offset = int(meta.get("offset", offset)) + len(page_matches)
+        if page < MAX_MATCH_PAGES - 1:
+            import time
+            time.sleep(12)
+    else:
+        print(f"WARNING: reached the {MAX_MATCH_PAGES}-page safety limit.")
+    print(f"SportStatsAPI matches loaded: {len(matches)} ({date_from} to {date_to})")
+    return matches
 
-    return [
-        fixture
-        for fixture in data.get("response", [])
-        if fixture.get("fixture", {})
-        .get("status", {})
-        .get("short") in {"NS", "TBD"}
-    ]
+
+def sportstats_match_status(match):
+    return str(match.get("status") or "").strip().upper()
+
+
+def normalize_sportstats_fixture(match):
+    home_team = match.get("home_team") or {}
+    away_team = match.get("away_team") or {}
+    kickoff = match.get("start_at")
+    if not kickoff:
+        start_date = match.get("start_date") or ""
+        start_time = match.get("start_time") or "00:00"
+        if start_date:
+            kickoff = f"{start_date}T{start_time}:00Z"
+    try:
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        if kickoff_dt.tzinfo is None:
+            kickoff_dt = kickoff_dt.replace(tzinfo=ZoneInfo("UTC"))
+        kickoff = kickoff_dt.astimezone(ZoneInfo(TIMEZONE)).isoformat()
+    except (TypeError, ValueError):
+        kickoff = ""
+    status = sportstats_match_status(match)
+    status_code = str(match.get("status_code") or "").strip().lower()
+    return {
+        "fixture": {"id": match.get("id"), "date": kickoff,
+                    "status": {"short": status, "long": status}},
+        "teams": {
+            "home": {"name": home_team.get("display_name") or home_team.get("name") or "Unknown"},
+            "away": {"name": away_team.get("display_name") or away_team.get("name") or "Unknown"}
+        },
+        "league": {"name": match.get("league_name") or "Competition",
+                   "country": match.get("country") or ""},
+        "provider_status_code": status_code,
+        "provider_match": match
+    }
+
+
+def get_today_fixtures(date, matches):
+    fixtures = []
+    for match in matches:
+        fixture = normalize_sportstats_fixture(match)
+        kickoff = fixture.get("fixture", {}).get("date", "")
+        if not kickoff or kickoff[:10] != date:
+            continue
+        status = fixture.get("fixture", {}).get("status", {}).get("short", "")
+        status_code = fixture.get("provider_status_code", "")
+        if status in {"NS", "TBD"} or status_code == "scheduled":
+            fixtures.append(fixture)
+    return fixtures
 
 
 # ============================================================
@@ -928,55 +986,49 @@ def calculate_probabilities(home_xg, away_xg):
 # ============================================================
 
 PERFORMANCE_FILE = "docs/performance.json"
-MAX_RESULT_LOOKUPS_PER_RUN = 20
 FINAL_FIXTURE_STATUSES = {"FT"}
+VOID_FIXTURE_STATUSES = {"CANC", "ABD", "AWD", "WO", "CANCELLED", "POSTPONED", "ABANDONED", "WALKOVER"}
 
 
-def get_fixture_result(fixture_id):
-    """Fetch a fixture's latest status and score from API-Football."""
-    if not API_KEY:
-        return None
-
+def match_result_for_prediction(prediction, provider_matches, now):
+    """Match a pending prediction to the batch feed by local date and both teams."""
+    kickoff = prediction.get("kickoff") or ""
     try:
-        response = requests.get(
-            f"{API_URL}/fixtures",
-            headers={"x-apisports-key": API_KEY},
-            params={"id": fixture_id},
-            timeout=30
-        )
-        response.raise_for_status()
-        body = response.json()
-
-        if body.get("errors"):
-            print(
-                f"Result lookup warning for fixture {fixture_id}: "
-                f"{body['errors']}"
-            )
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        if kickoff_dt.tzinfo is None:
+            kickoff_dt = kickoff_dt.replace(tzinfo=now.tzinfo)
+        if kickoff_dt.timestamp() > now.timestamp():
             return None
-
-        results = body.get("response", [])
-        if not results:
-            return None
-
-        item = results[0]
-        status = (
-            item.get("fixture", {})
-            .get("status", {})
-            .get("short", "")
-        )
-        goals = item.get("goals", {})
-
-        return {
-            "status": status,
-            "home_goals": goals.get("home"),
-            "away_goals": goals.get("away")
-        }
-
-    except Exception as error:
-        print(
-            f"Result lookup warning for fixture {fixture_id}: {error}"
-        )
+        prediction_date = kickoff_dt.astimezone(ZoneInfo(TIMEZONE)).date().isoformat()
+    except (TypeError, ValueError):
         return None
+    home_name = prediction.get("home") or ""
+    away_name = prediction.get("away") or ""
+    candidates = []
+    for match in provider_matches:
+        fixture = normalize_sportstats_fixture(match)
+        match_kickoff = fixture.get("fixture", {}).get("date") or ""
+        if not match_kickoff or match_kickoff[:10] != prediction_date:
+            continue
+        home = fixture["teams"]["home"]["name"]
+        away = fixture["teams"]["away"]["name"]
+        hs = team_similarity(home_name, home)
+        aws = team_similarity(away_name, away)
+        if hs >= 0.90 and aws >= 0.90:
+            candidates.append((hs + aws, match))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    if len(candidates) > 1 and candidates[0][0] - candidates[1][0] < 0.03:
+        return None
+    match = candidates[0][1]
+    return {
+        "status": sportstats_match_status(match),
+        "status_code": str(match.get("status_code") or "").strip().lower(),
+        "home_goals": (match.get("home_team") or {}).get("score"),
+        "away_goals": (match.get("away_team") or {}).get("score"),
+        "match_id": match.get("id")
+    }
 
 
 def evaluate_market(market, home_goals, away_goals):
@@ -1086,7 +1138,7 @@ def build_performance_summary(predictions):
     }
 
 
-def update_performance_tracker(new_picks, now):
+def update_performance_tracker(new_picks, now, provider_matches):
     """Persist today's top picks, settle completed fixtures, and summarize."""
     os.makedirs("docs", exist_ok=True)
 
@@ -1138,6 +1190,7 @@ def update_performance_tracker(new_picks, now):
 
         record = {
             "fixture_id": fixture_id,
+            "provider": "sportstatsapi",
             "date": date,
             "created_at": now.isoformat(),
             "kickoff": pick.get("kickoff"),
@@ -1155,59 +1208,30 @@ def update_performance_tracker(new_picks, now):
         predictions.append(record)
         known_by_fixture[fixture_id] = record
 
-    # Process oldest pending fixtures first, with a request cap to
-    # keep daily use of the football API within reasonable limits.
-    now_timestamp = now.timestamp()
+    # Settle from the single paginated batch feed; legacy IDs are matched by date and teams.
     pending = sorted(
-        [
-            item for item in predictions
-            if item.get("status") == "PENDING"
-        ],
+        [item for item in predictions if item.get("status") == "PENDING"],
         key=lambda item: item.get("kickoff") or ""
     )
-
-    lookups = 0
+    matched_results = 0
     for item in pending:
-        if lookups >= MAX_RESULT_LOOKUPS_PER_RUN:
-            break
-
-        kickoff = item.get("kickoff")
-        if not kickoff:
-            continue
-
-        try:
-            kickoff_dt = datetime.fromisoformat(
-                str(kickoff).replace("Z", "+00:00")
-            )
-            if kickoff_dt.tzinfo is None:
-                kickoff_dt = kickoff_dt.replace(tzinfo=now.tzinfo)
-
-            if kickoff_dt.timestamp() > now_timestamp:
-                continue
-
-        except (TypeError, ValueError):
-            continue
-
-        result = get_fixture_result(item.get("fixture_id"))
-        lookups += 1
-
+        result = match_result_for_prediction(item, provider_matches, now)
         if not result:
             continue
-
+        matched_results += 1
         fixture_status = result.get("status", "")
+        status_code = result.get("status_code", "")
         item["fixture_status"] = fixture_status
-
-        if fixture_status in {"CANC", "ABD", "AWD", "WO", "AET", "PEN"}:
+        if (fixture_status in VOID_FIXTURE_STATUSES
+                or status_code in {"cancelled", "postponed", "abandoned", "walkover"}):
             item["status"] = "VOID"
             item["settled_at"] = now.isoformat()
             continue
-
+        # Preserve the existing rule: only regular-time FT results settle.
         if fixture_status not in FINAL_FIXTURE_STATUSES:
             continue
-
         home_goals = result.get("home_goals")
         away_goals = result.get("away_goals")
-
         if not isinstance(home_goals, int) or not isinstance(away_goals, int):
             continue
 
@@ -1263,7 +1287,7 @@ def update_performance_tracker(new_picks, now):
     print(f"Pending: {summary['pending']} | Void: {summary['void']}")
     print(f"Actual hit rate: {summary['hit_rate']}")
     print(f"Brier score: {summary['brier_score']}")
-    print(f"Result lookups attempted: {lookups}")
+    print(f"Pending predictions matched to provider feed: {matched_results}")
 
     return tracker
 
@@ -1318,9 +1342,12 @@ def main():
     print(f"Date: {date}")
     print("=" * 60)
 
-    print("Downloading today's fixtures...")
-
-    fixtures = get_today_fixtures(date)
+    print("Downloading fixtures and recent results from SportStatsAPI...")
+    from datetime import timedelta
+    date_from = (now.date() - timedelta(days=3)).isoformat()
+    date_to = (now.date() + timedelta(days=1)).isoformat()
+    provider_matches = fetch_sportstats_matches(date_from, date_to)
+    fixtures = get_today_fixtures(date, provider_matches)
 
     print(
         f"Upcoming fixtures found: {len(fixtures)}"
@@ -1734,7 +1761,7 @@ def main():
     picks = picks[:5]
 
     # Save and update the persistent performance history.
-    performance_tracker = update_performance_tracker(picks, now)
+    performance_tracker = update_performance_tracker(picks, now, provider_matches)
 
     # --------------------------------------------------------
     # DASHBOARD DATA
@@ -1743,6 +1770,8 @@ def main():
     payload = {
 
         "generated_at": now.isoformat(),
+
+        "data_source": {"name": "SportStatsAPI", "url": SPORTSTATS_ATTRIBUTION_URL},
 
         "date": date,
 
@@ -1768,7 +1797,8 @@ def main():
             "Probabilities are conservative estimates blended with prior settled performance "
             "for Over 1.5 and Under 3.5 goals only. Away-or-Draw is excluded pending review. "
             "The model uses each team's last seven completed matches across available competitions. "
-            "Historical coverage and team-name matching may vary. Odds are not supplied."
+            "Historical coverage and team-name matching may vary. Odds are not supplied. "
+            "Fixtures and recent results are supplied by SportStatsAPI."
         )
     }
 
