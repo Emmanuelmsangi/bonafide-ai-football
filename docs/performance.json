@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-13T06:36:22.072622-06:00",
+  "updated_at": "2026-12-13T06:57:30.858996-06:00",
   "summary": {
-    "total_predictions": 82,
+    "total_predictions": 87,
     "settled_predictions": 72,
-    "pending": 10,
+    "pending": 15,
     "won": 51,
     "lost": 21,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 50,
+        "total": 55,
         "settled": 42,
         "won": 32,
         "lost": 10,
@@ -53,6 +53,106 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3m2ne6",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:57:30.858996-06:00",
+      "kickoff": "2026-12-13T10:00:00-06:00",
+      "home": "Brann",
+      "away": "Aalesund",
+      "league": "Eliteserien",
+      "market": "Over 1.5 goals",
+      "probability": 83.6,
+      "expected_goals": {
+        "home": 2.56,
+        "away": 2.12
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3XnIBj",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:57:30.858996-06:00",
+      "kickoff": "2026-12-13T10:00:00-06:00",
+      "home": "Fredrikstad",
+      "away": "Molde",
+      "league": "Eliteserien",
+      "market": "Over 1.5 goals",
+      "probability": 83.7,
+      "expected_goals": {
+        "home": 2.36,
+        "away": 2.36
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3717DG",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:57:30.858996-06:00",
+      "kickoff": "2026-12-13T10:00:00-06:00",
+      "home": "Sandefjord",
+      "away": "Vålerenga",
+      "league": "Eliteserien",
+      "market": "Over 1.5 goals",
+      "probability": 84.5,
+      "expected_goals": {
+        "home": 2.96,
+        "away": 2.4
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2mCXIJ",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:57:30.858996-06:00",
+      "kickoff": "2026-12-13T06:00:00-06:00",
+      "home": "Rasisalai United",
+      "away": "Sisaket United",
+      "league": "Thai League 1",
+      "market": "Over 1.5 goals",
+      "probability": 81.9,
+      "expected_goals": {
+        "home": 1.44,
+        "away": 2.52
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0T5GTQ",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:57:30.858996-06:00",
+      "kickoff": "2026-12-13T09:00:00-06:00",
+      "home": "Heart of Midlothian",
+      "away": "Motherwell",
+      "league": "Premiership",
+      "market": "Over 1.5 goals",
+      "probability": 82.9,
+      "expected_goals": {
+        "home": 3.04,
+        "away": 1.28
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "None",
       "provider": "sportstatsapi",
