@@ -162,15 +162,40 @@ def normalize_sportstats_fixture(match):
 
 def get_today_fixtures(date, matches):
     fixtures = []
+    status_counts = {}
+    local_dates = {}
+    scheduled_statuses = {
+        "NS", "TBD", "SCHEDULED", "NOT STARTED", "UPCOMING",
+        "FIXTURE", "PENDING", "TO BE PLAYED"
+    }
+    excluded_statuses = {
+        "FT", "AET", "PEN", "LIVE", "IN PLAY", "IN-PLAY",
+        "1H", "2H", "HT", "BREAK", "ET", "BT",
+        "CANC", "CANCELLED", "POSTPONED", "ABD", "ABANDONED",
+        "AWD", "WO", "WALKOVER"
+    }
+
     for match in matches:
         fixture = normalize_sportstats_fixture(match)
         kickoff = fixture.get("fixture", {}).get("date", "")
-        if not kickoff or kickoff[:10] != date:
+        status = str(fixture.get("fixture", {}).get("status", {}).get("short", "")).strip().upper()
+        status_code = str(fixture.get("provider_status_code", "")).strip().upper()
+        status_counts[status or "(blank)"] = status_counts.get(status or "(blank)", 0) + 1
+        if kickoff:
+            match_date = kickoff[:10]
+            local_dates[match_date] = local_dates.get(match_date, 0) + 1
+        else:
             continue
-        status = fixture.get("fixture", {}).get("status", {}).get("short", "")
-        status_code = fixture.get("provider_status_code", "")
-        if status in {"NS", "TBD"} or status_code == "scheduled":
+        if match_date != date:
+            continue
+        if status in excluded_statuses or status_code in excluded_statuses:
+            continue
+        if status in scheduled_statuses or status_code in scheduled_statuses or not status:
             fixtures.append(fixture)
+
+    print(f"SportStatsAPI status distribution: {status_counts}")
+    print(f"SportStatsAPI local kickoff dates: {local_dates}")
+    print(f"Scheduled fixtures for {date}: {len(fixtures)}")
     return fixtures
 
 
