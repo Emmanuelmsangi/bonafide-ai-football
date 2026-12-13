@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: bonafide-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   analyze-and-publish:
@@ -57,6 +57,9 @@ jobs:
             echo "Performance history has no changes to save."
           else
             git commit -m "Update BONAFIDE AI performance history"
+            # Rebase the generated performance update onto the latest main
+            # so concurrent source/documentation commits cannot reject the push.
+            git pull --rebase origin main
             git push
           fi
 
