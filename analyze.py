@@ -173,8 +173,41 @@ def normalize_sportstats_fixture(match):
         kickoff = kickoff_dt.astimezone(ZoneInfo(TIMEZONE)).isoformat()
     except (TypeError, ValueError):
         kickoff = ""
+
     status = sportstats_match_status(match)
     status_code = str(match.get("status_code") or "").strip().lower()
+
+    # SportStatsAPI may provide country separately or prefix it to
+    # league_name (for example, "Australia: A-League Women").
+    raw_league = match.get("league_name") or "Competition"
+    raw_country = match.get("country") or ""
+    league_obj = match.get("league") or match.get("competition") or {}
+
+    if isinstance(raw_country, dict):
+        raw_country = (
+            raw_country.get("display_name")
+            or raw_country.get("name")
+            or ""
+        )
+    if not raw_country and isinstance(league_obj, dict):
+        nested_country = league_obj.get("country") or {}
+        if isinstance(nested_country, dict):
+            raw_country = (
+                nested_country.get("display_name")
+                or nested_country.get("name")
+                or ""
+            )
+        elif isinstance(nested_country, str):
+            raw_country = nested_country
+
+    league_name = str(raw_league)
+    country = str(raw_country).strip()
+    if not country and ":" in league_name:
+        possible_country, possible_league = league_name.split(":", 1)
+        if possible_country.strip() and possible_league.strip():
+            country = possible_country.strip()
+            league_name = possible_league.strip()
+
     return {
         "fixture": {"id": match.get("id"), "date": kickoff,
                     "status": {"short": status, "long": status}},
@@ -182,8 +215,7 @@ def normalize_sportstats_fixture(match):
             "home": {"name": home_team.get("display_name") or home_team.get("name") or "Unknown"},
             "away": {"name": away_team.get("display_name") or away_team.get("name") or "Unknown"}
         },
-        "league": {"name": match.get("league_name") or "Competition",
-                   "country": match.get("country") or ""},
+        "league": {"name": league_name, "country": country},
         "provider_status_code": status_code,
         "provider_match": match
     }
@@ -200,7 +232,7 @@ def get_today_fixtures(date, matches):
     excluded_statuses = {
         "FT", "AET", "PEN", "LIVE", "IN PLAY", "IN-PLAY",
         "1H", "2H", "HT", "BREAK", "ET", "BT",
-        "CANC", "CANCELLED", "POSTPONED", "ABD", "ABANDONED",
+        "CANC", "CANCELLED", "POSTPONED", "ABD", "ABANDONED", "ABAN.",
         "AWD", "WO", "WALKOVER"
     }
 
