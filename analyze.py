@@ -1862,7 +1862,7 @@ def main():
                 },
 
                 "data_quality": (
-                    "Last seven completed matches across available competitions; "
+                    "Last five completed matches across available competitions; "
                     "probability adjusted using prior settled results for this market"
                 ),
 
@@ -1877,7 +1877,7 @@ def main():
                 },
 
                 "reason": (
-                    "Estimated using each team's last seven completed matches. "
+                    "Estimated using each team's last five completed matches. "
                     f"Expected goals: {home_xg:.2f} - {away_xg:.2f}. "
                     f"Adjusted using {calibration_sample} prior settled predictions "
                     f"for {market}."
@@ -1951,7 +1951,7 @@ def main():
 
         "generated_at": now.isoformat(),
 
-        "data_source": {"name": "SportStatsAPI", "url": SPORTSTATS_ATTRIBUTION_URL},
+        "data_source": {"name": "SportStatsAPI + PitchAPI fixtures; open-matchday historical results", "url": SPORTSTATS_ATTRIBUTION_URL},
 
         "date": date,
 
@@ -1987,9 +1987,9 @@ def main():
         "notice": (
             "Probabilities are conservative estimates blended with prior settled performance "
             "for Over 1.5 and Under 3.5 goals only. Away-or-Draw is excluded pending review. "
-            "The model uses each team's last seven completed matches across available competitions. "
+            "The model uses each team's last five completed matches across available competitions. "
             "Historical coverage and team-name matching may vary. Odds are not supplied. "
-            "Fixtures and recent results are supplied by SportStatsAPI."
+            "Fixtures are combined from SportStatsAPI and PitchAPI; historical form comes from the open-matchday results dataset."
         )
     }
 
