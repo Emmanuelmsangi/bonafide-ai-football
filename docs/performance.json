@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-13T07:02:43.740382-06:00",
+  "updated_at": "2026-12-13T13:46:17.793889-06:00",
   "summary": {
-    "total_predictions": 87,
+    "total_predictions": 92,
     "settled_predictions": 72,
-    "pending": 15,
+    "pending": 20,
     "won": 51,
     "lost": 21,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 55,
+        "total": 60,
         "settled": 42,
         "won": 32,
         "lost": 10,
@@ -53,6 +53,106 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_2Kiiic",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T13:46:17.793889-06:00",
+      "kickoff": "2026-12-13T08:00:00-06:00",
+      "home": "Jablonec",
+      "away": "Bohemians 1905",
+      "league": "1. Liga",
+      "market": "Over 1.5 goals",
+      "probability": 76.2,
+      "expected_goals": {
+        "home": 1.2,
+        "away": 1.56
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2Dag49",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T13:46:17.793889-06:00",
+      "kickoff": "2026-12-13T12:15:00-06:00",
+      "home": "Gent",
+      "away": "St.Truiden",
+      "league": "First Division A",
+      "market": "Over 1.5 goals",
+      "probability": 78.0,
+      "expected_goals": {
+        "home": 1.08,
+        "away": 1.96
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0PM2ER",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T13:46:17.793889-06:00",
+      "kickoff": "2026-12-13T13:00:00-06:00",
+      "home": "Ajax",
+      "away": "Cambuur",
+      "league": "Eredivisie",
+      "market": "Over 1.5 goals",
+      "probability": 81.6,
+      "expected_goals": {
+        "home": 2.4,
+        "away": 1.44
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0ECStZ",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T13:46:17.793889-06:00",
+      "kickoff": "2026-12-13T12:30:00-06:00",
+      "home": "Modena",
+      "away": "Catanzaro",
+      "league": "Serie B",
+      "market": "Over 1.5 goals",
+      "probability": 78.2,
+      "expected_goals": {
+        "home": 1.48,
+        "away": 1.6
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_07uFXC",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T13:46:17.793889-06:00",
+      "kickoff": "2026-12-13T13:45:00-06:00",
+      "home": "Napoli",
+      "away": "Milan",
+      "league": "Serie A",
+      "market": "Over 1.5 goals",
+      "probability": 76.7,
+      "expected_goals": {
+        "home": 0.84,
+        "away": 2.0
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3m2ne6",
       "provider": "sportstatsapi",
