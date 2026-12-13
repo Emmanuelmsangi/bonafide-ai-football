@@ -1833,6 +1833,17 @@ def main():
 
         "fixtures_found": len(fixtures),
 
+        "fixtures": [
+            {
+                "home": item.get("teams", {}).get("home", {}).get("name", "Unknown"),
+                "away": item.get("teams", {}).get("away", {}).get("name", "Unknown"),
+                "league": item.get("league", {}).get("name", "Competition"),
+                "kickoff": item.get("fixture", {}).get("date", ""),
+                "status": item.get("fixture", {}).get("status", {}).get("short", "NS")
+            }
+            for item in fixtures
+        ],
+
         "fixtures_analyzed": diagnostic["fixtures_analyzed"],
 
         "teams_form_checked": len(teams_checked),
