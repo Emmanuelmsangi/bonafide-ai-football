@@ -97,7 +97,7 @@ def fetch_sportstats_matches(date_from, date_to):
             SPORTSTATS_MATCHES_URL,
             headers={"Authorization": f"Bearer {API_KEY}"},
             params={"date_from": date_from, "date_to": date_to,
-                    "limit": 100, "offset": offset, "order": "asc"},
+                    "limit": 100, "offset": offset, "order": "desc"},
             timeout=45
         )
         response.raise_for_status()
