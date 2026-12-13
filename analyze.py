@@ -84,45 +84,74 @@ def download(url, timeout=120):
 # ============================================================
 
 def fetch_sportstats_matches(date_from, date_to):
-    """Fetch paginated fixtures/results once for analysis and settlement."""
+    """Fetch each calendar day separately so one busy date cannot crowd out today."""
     if not API_KEY:
         raise RuntimeError(
             "SPORTSTATS_API_KEY is missing. "
             "Check GitHub Settings > Secrets and variables > Actions."
         )
-    matches = []
-    offset = 0
-    for page in range(MAX_MATCH_PAGES):
-        response = requests.get(
-            SPORTSTATS_MATCHES_URL,
-            headers={"Authorization": f"Bearer {API_KEY}"},
-            params={"date_from": date_from, "date_to": date_to,
-                    "limit": 100, "offset": offset, "order": "desc"},
-            timeout=45
-        )
-        response.raise_for_status()
-        body = response.json()
-        if body.get("success") is False:
-            raise RuntimeError(
-                f"SportStatsAPI unsuccessful response: "
-                f"{body.get('error') or body.get('message') or body}"
-            )
-        page_matches = body.get("data", [])
-        if not isinstance(page_matches, list):
-            raise RuntimeError("SportStatsAPI response 'data' was not a list.")
-        matches.extend(page_matches)
-        meta = body.get("meta") or {}
-        if not meta.get("has_more") or not page_matches:
-            break
-        offset = int(meta.get("offset", offset)) + len(page_matches)
-        if page < MAX_MATCH_PAGES - 1:
-            import time
-            time.sleep(12)
-    else:
-        print(f"WARNING: reached the {MAX_MATCH_PAGES}-page safety limit.")
-    print(f"SportStatsAPI matches loaded: {len(matches)} ({date_from} to {date_to})")
-    return matches
 
+    from datetime import date as date_type, timedelta
+    import time
+
+    matches_by_id = {}
+    current_day = date_type.fromisoformat(date_from)
+    last_day = date_type.fromisoformat(date_to)
+    request_count = 0
+
+    while current_day <= last_day:
+        day = current_day.isoformat()
+        offset = 0
+
+        for page in range(MAX_MATCH_PAGES):
+            if request_count:
+                # Free plan allows up to five requests per minute.
+                time.sleep(12)
+
+            response = requests.get(
+                SPORTSTATS_MATCHES_URL,
+                headers={"Authorization": f"Bearer {API_KEY}"},
+                params={"date": day, "limit": 100, "offset": offset, "order": "asc"},
+                timeout=45
+            )
+            request_count += 1
+            response.raise_for_status()
+            body = response.json()
+
+            if body.get("success") is False:
+                raise RuntimeError(
+                    f"SportStatsAPI unsuccessful response: "
+                    f"{body.get('error') or body.get('message') or body}"
+                )
+
+            page_matches = body.get("data", [])
+            if not isinstance(page_matches, list):
+                raise RuntimeError("SportStatsAPI response 'data' was not a list.")
+
+            for match in page_matches:
+                match_id = match.get("id")
+                key = str(match_id) if match_id is not None else json.dumps(match, sort_keys=True)
+                matches_by_id[key] = match
+
+            meta = body.get("meta") or {}
+            print(
+                f"SportStatsAPI {day}: {len(page_matches)} matches "
+                f"(total reported: {meta.get('total', 'unknown')})"
+            )
+
+            if not meta.get("has_more") or not page_matches:
+                break
+
+            offset = int(meta.get("offset", offset)) + len(page_matches)
+
+        current_day += timedelta(days=1)
+
+    matches = list(matches_by_id.values())
+    print(
+        f"SportStatsAPI matches loaded: {len(matches)} "
+        f"({date_from} to {date_to}, {request_count} requests)"
+    )
+    return matches
 
 def sportstats_match_status(match):
     return str(match.get("status") or "").strip().upper()
