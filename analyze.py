@@ -221,6 +221,94 @@ def normalize_sportstats_fixture(match):
     }
 
 
+def fetch_pitchapi_today_fixtures(local_date):
+    """Fetch all PitchAPI fixtures falling on the requested local calendar day."""
+    api_key = os.getenv("PITCHAPI_KEY", "").strip()
+    if not api_key:
+        print("PitchAPI: PITCHAPI_KEY secret not configured; using SportStatsAPI fixtures only.")
+        return []
+
+    from datetime import timedelta
+    local_zone = ZoneInfo(TIMEZONE)
+    local_start = datetime.strptime(local_date, "%Y-%m-%d").replace(tzinfo=local_zone)
+    local_end = local_start + timedelta(days=1)
+    utc_start = local_start.astimezone(ZoneInfo("UTC")).date()
+    utc_end = (local_end - timedelta(microseconds=1)).astimezone(ZoneInfo("UTC")).date()
+
+    matches_by_id = {}
+    current_day = utc_start
+    while current_day <= utc_end:
+        day = current_day.isoformat()
+        response = requests.get(
+            f"https://api.pitchapi.dev/v1/date/{day}",
+            headers={"X-API-KEY": api_key},
+            params={"status": "upcoming"},
+            timeout=45
+        )
+        response.raise_for_status()
+        body = response.json()
+        if body.get("error"):
+            raise RuntimeError(f"PitchAPI error for {day}: {body['error']}")
+        day_matches = (body.get("data") or {}).get("matches") or []
+        if not isinstance(day_matches, list):
+            raise RuntimeError(f"PitchAPI returned an invalid matches list for {day}.")
+        for match in day_matches:
+            match_id = match.get("id")
+            key = str(match_id) if match_id is not None else json.dumps(match, sort_keys=True)
+            matches_by_id[key] = match
+        print(f"PitchAPI {day}: {len(day_matches)} upcoming fixtures")
+        current_day += timedelta(days=1)
+
+    fixtures = []
+    for match in matches_by_id.values():
+        home_team = match.get("home_team") or {}
+        away_team = match.get("away_team") or {}
+        league = match.get("league") or {}
+        kickoff_raw = match.get("time_utc") or match.get("kickoff") or match.get("date")
+        try:
+            kickoff_dt = datetime.fromisoformat(str(kickoff_raw).replace("Z", "+00:00"))
+            if kickoff_dt.tzinfo is None:
+                kickoff_dt = kickoff_dt.replace(tzinfo=ZoneInfo("UTC"))
+            kickoff = kickoff_dt.astimezone(local_zone).isoformat()
+        except (TypeError, ValueError):
+            continue
+        if kickoff[:10] != local_date:
+            continue
+        fixtures.append({
+            "fixture": {
+                "id": match.get("id"),
+                "date": kickoff,
+                "status": {"short": "NS", "long": "Not started"}
+            },
+            "teams": {
+                "home": {"name": home_team.get("name") or home_team.get("display_name") or "Unknown"},
+                "away": {"name": away_team.get("name") or away_team.get("display_name") or "Unknown"}
+            },
+            "league": {
+                "name": league.get("name") or match.get("league_name") or "Competition",
+                "country": league.get("country") or match.get("country") or ""
+            },
+            "provider": "pitchapi",
+            "provider_match": match
+        })
+    print(f"PitchAPI fixtures for local date {local_date}: {len(fixtures)}")
+    return fixtures
+
+
+def merge_fixture_sources(*fixture_groups):
+    """Merge provider fixture lists without double-counting kickoff/team duplicates."""
+    merged = {}
+    for group in fixture_groups:
+        for fixture in group:
+            home = normalize(fixture.get("teams", {}).get("home", {}).get("name", ""))
+            away = normalize(fixture.get("teams", {}).get("away", {}).get("name", ""))
+            kickoff = fixture.get("fixture", {}).get("date", "")
+            key = (kickoff[:16], home, away)
+            if key not in merged or fixture.get("provider") == "pitchapi":
+                merged[key] = fixture
+    return sorted(merged.values(), key=lambda item: item.get("fixture", {}).get("date", ""))
+
+
 def get_today_fixtures(date, matches):
     fixtures = []
     status_counts = {}
@@ -1433,8 +1521,14 @@ def main():
     date_from = (now.date() - timedelta(days=3)).isoformat()
     date_to = (now.date() + timedelta(days=1)).isoformat()
     provider_matches = fetch_sportstats_matches(date_from, date_to)
-    fixtures = get_today_fixtures(date, provider_matches)
+    sportstats_fixtures = get_today_fixtures(date, provider_matches)
+    pitchapi_fixtures = fetch_pitchapi_today_fixtures(date)
+    fixtures = merge_fixture_sources(sportstats_fixtures, pitchapi_fixtures)
 
+    print(
+        f"Fixture sources: SportStatsAPI={len(sportstats_fixtures)}, "
+        f"PitchAPI={len(pitchapi_fixtures)}, unique combined={len(fixtures)}"
+    )
     print(
         f"Upcoming fixtures found: {len(fixtures)}"
     )
