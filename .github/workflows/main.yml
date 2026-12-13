@@ -44,6 +44,7 @@ jobs:
       - name: Analyze today's fixtures and update performance history
         env:
           SPORTSTATS_API_KEY: ${{ secrets.SPORTSTATS_API_KEY }}
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           TIMEZONE: America/Chicago
         run: python analyze.py
 
