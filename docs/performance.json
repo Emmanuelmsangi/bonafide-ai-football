@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-13T04:15:45.562791-06:00",
+  "updated_at": "2026-12-13T06:33:50.362257-06:00",
   "summary": {
-    "total_predictions": 81,
+    "total_predictions": 82,
     "settled_predictions": 72,
-    "pending": 9,
+    "pending": 10,
     "won": 51,
     "lost": 21,
     "void": 0,
@@ -20,7 +20,7 @@
       },
       {
         "market": "Under 3.5 goals",
-        "total": 21,
+        "total": 22,
         "settled": 21,
         "won": 14,
         "lost": 7,
@@ -53,6 +53,26 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "None",
+      "provider": "sportstatsapi",
+      "date": "2026-12-13",
+      "created_at": "2026-12-13T06:33:50.362257-06:00",
+      "kickoff": "2026-12-13T00:00:00-06:00",
+      "home": "Central Coast Mariners W",
+      "away": "Brisbane Roar W",
+      "league": "Australia: A-League Women",
+      "market": "Under 3.5 goals",
+      "probability": 73.1,
+      "expected_goals": {
+        "home": 0.72,
+        "away": 1.44
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": "NS",
+      "settled_at": null
+    },
     {
       "fixture_id": "1622023",
       "date": "2026-12-12",
