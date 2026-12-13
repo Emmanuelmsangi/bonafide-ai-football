@@ -22,6 +22,12 @@ footer{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}a{color
 <h1>Today's Top 5</h1><div class="sub" id="date">Loading today's report…</div>
 <div id="picks" class="grid"></div>
 
+<section>
+ <h2>Upcoming fixtures</h2>
+ <p class="meta">Scheduled matches from the data provider. These are fixtures, not betting predictions.</p>
+ <div id="fixtures" class="grid"><div class="empty">Loading fixtures…</div></div>
+</section>
+
 <section class="panel" id="performance">
  <h2>Prediction Performance</h2>
  <p class="meta" id="performance-note">Loading saved prediction history…</p>
@@ -95,8 +101,13 @@ async function loadData(){
   const d=await r.json();
   document.getElementById('date').textContent='Report for '+d.date+' · Generated '+new Date(d.generated_at).toLocaleString();
   document.getElementById('info').textContent=d.fixtures_found+' upcoming fixtures found · '+d.teams_form_checked+' teams checked for recent form · '+d.notice;
+  const fixtureRoot=document.getElementById('fixtures');
+  const fixtures=Array.isArray(d.fixtures)?d.fixtures:[];
+  fixtureRoot.innerHTML=fixtures.length
+   ? fixtures.map(f=>'<article class="card"><div class="rank">'+escapeHTML(f.league)+'</div><div class="teams">'+escapeHTML(f.home)+' <span class="muted">vs</span> '+escapeHTML(f.away)+'</div><div class="meta">Kickoff: '+(f.kickoff?new Date(f.kickoff).toLocaleString():'Time unavailable')+'</div><div class="pill">'+escapeHTML(f.status || 'Scheduled')+'</div></article>').join('')
+   : '<div class="empty">No upcoming fixtures were returned for this date.</div>';
   if(!d.picks.length){
-   root.innerHTML='<div class="card">No sufficiently strong picks were found today. The system will not force three weak selections.</div>';
+   root.innerHTML='<div class="card">No sufficiently strong predictions are available yet. Check the upcoming fixtures below. The system will not force weak selections.</div>';
   }else{
    root.innerHTML=d.picks.map((p,i)=>'<article class="card">'+
     '<div class="rank">PICK 0'+(i+1)+' · '+escapeHTML(p.league)+'</div>'+
