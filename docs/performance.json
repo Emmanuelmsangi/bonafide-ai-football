@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-13T22:06:59.294165-06:00",
+  "updated_at": "2026-12-14T12:12:19.778094-06:00",
   "summary": {
-    "total_predictions": 92,
+    "total_predictions": 97,
     "settled_predictions": 73,
-    "pending": 19,
+    "pending": 24,
     "won": 51,
     "lost": 22,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 60,
+        "total": 65,
         "settled": 42,
         "won": 32,
         "lost": 10,
@@ -53,6 +53,106 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3cM3xk",
+      "provider": "sportstatsapi",
+      "date": "2026-12-14",
+      "created_at": "2026-12-14T12:12:19.778094-06:00",
+      "kickoff": "2026-12-14T13:45:00-06:00",
+      "home": "Juventus",
+      "away": "Monza",
+      "league": "Serie A",
+      "market": "Over 1.5 goals",
+      "probability": 80.5,
+      "expected_goals": {
+        "home": 2.36,
+        "away": 1.2
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_32GhsV",
+      "provider": "sportstatsapi",
+      "date": "2026-12-14",
+      "created_at": "2026-12-14T12:12:19.778094-06:00",
+      "kickoff": "2026-12-14T11:30:00-06:00",
+      "home": "Atalanta",
+      "away": "Genoa",
+      "league": "Serie A",
+      "market": "Over 1.5 goals",
+      "probability": 82.5,
+      "expected_goals": {
+        "home": 2.76,
+        "away": 1.4
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0oJT4h",
+      "provider": "sportstatsapi",
+      "date": "2026-12-14",
+      "created_at": "2026-12-14T12:12:19.778094-06:00",
+      "kickoff": "2026-12-14T11:00:00-06:00",
+      "home": "Kifisia FC",
+      "away": "OFI Crete",
+      "league": "Super League 1",
+      "market": "Over 1.5 goals",
+      "probability": 81.0,
+      "expected_goals": {
+        "home": 2.2,
+        "away": 1.48
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": "53",
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0njQGt",
+      "provider": "sportstatsapi",
+      "date": "2026-12-14",
+      "created_at": "2026-12-14T12:12:19.778094-06:00",
+      "kickoff": "2026-12-14T11:00:00-06:00",
+      "home": "Al-Faisaly",
+      "away": "Al Hilal",
+      "league": "Saudi Pro League",
+      "market": "Over 1.5 goals",
+      "probability": 80.8,
+      "expected_goals": {
+        "home": 1.36,
+        "away": 2.28
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0IRRYS",
+      "provider": "sportstatsapi",
+      "date": "2026-12-14",
+      "created_at": "2026-12-14T12:12:19.778094-06:00",
+      "kickoff": "2026-12-14T13:00:00-06:00",
+      "home": "FC Emmen",
+      "away": "Helmond Sport",
+      "league": "Eerste Divisie",
+      "market": "Over 1.5 goals",
+      "probability": 84.0,
+      "expected_goals": {
+        "home": 2.16,
+        "away": 2.76
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_2Kiiic",
       "provider": "sportstatsapi",
