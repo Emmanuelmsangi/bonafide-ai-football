@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-15T04:32:07.857238-06:00",
+  "updated_at": "2026-12-16T00:19:10.645093-06:00",
   "summary": {
-    "total_predictions": 97,
+    "total_predictions": 99,
     "settled_predictions": 74,
-    "pending": 23,
+    "pending": 25,
     "won": 52,
     "lost": 22,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 65,
+        "total": 67,
         "settled": 43,
         "won": 33,
         "lost": 10,
@@ -53,6 +53,46 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3aIT3x",
+      "provider": "sportstatsapi",
+      "date": "2026-12-16",
+      "created_at": "2026-12-16T00:19:10.645093-06:00",
+      "kickoff": "2026-12-16T10:00:00-06:00",
+      "home": "Al-Fayha",
+      "away": "Al Nassr FC",
+      "league": "Saudi Pro League",
+      "market": "Over 1.5 goals",
+      "probability": 80.7,
+      "expected_goals": {
+        "home": 1.76,
+        "away": 1.76
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0uCKfO",
+      "provider": "sportstatsapi",
+      "date": "2026-12-16",
+      "created_at": "2026-12-16T00:19:10.645093-06:00",
+      "kickoff": "2026-12-16T05:30:00-06:00",
+      "home": "Chennaiyin FC",
+      "away": "Inter Kashi",
+      "league": "Indian Super League",
+      "market": "Over 1.5 goals",
+      "probability": 80.7,
+      "expected_goals": {
+        "home": 2.76,
+        "away": 0.76
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3cM3xk",
       "provider": "sportstatsapi",
