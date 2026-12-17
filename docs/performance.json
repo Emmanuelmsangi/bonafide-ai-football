@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-16T15:29:54.011329-06:00",
+  "updated_at": "2026-12-17T01:30:29.820594-06:00",
   "summary": {
-    "total_predictions": 100,
+    "total_predictions": 104,
     "settled_predictions": 76,
-    "pending": 24,
+    "pending": 28,
     "won": 54,
     "lost": 22,
     "void": 0,
@@ -12,7 +12,7 @@
     "by_market": [
       {
         "market": "Over 1.5 goals",
-        "total": 68,
+        "total": 72,
         "settled": 45,
         "won": 35,
         "lost": 10,
@@ -53,6 +53,86 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3rEsg8",
+      "provider": "sportstatsapi",
+      "date": "2026-12-17",
+      "created_at": "2026-12-17T01:30:29.820594-06:00",
+      "kickoff": "2026-12-17T14:00:00-06:00",
+      "home": "Crewe Alexandra",
+      "away": "Salford City",
+      "league": "League Two",
+      "market": "Over 1.5 goals",
+      "probability": 80.6,
+      "expected_goals": {
+        "home": 1.8,
+        "away": 1.56
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3IXRBJ",
+      "provider": "sportstatsapi",
+      "date": "2026-12-17",
+      "created_at": "2026-12-17T01:30:29.820594-06:00",
+      "kickoff": "2026-12-17T13:00:00-06:00",
+      "home": "Wisła Płock",
+      "away": "Lech Poznań",
+      "league": "Ekstraklasa",
+      "market": "Over 1.5 goals",
+      "probability": 80.6,
+      "expected_goals": {
+        "home": 1.44,
+        "away": 1.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1QDBFq",
+      "provider": "sportstatsapi",
+      "date": "2026-12-17",
+      "created_at": "2026-12-17T01:30:29.820594-06:00",
+      "kickoff": "2026-12-17T14:00:00-06:00",
+      "home": "Pafos FC",
+      "away": "Heart of Midlothian",
+      "league": "Conference League",
+      "market": "Over 1.5 goals",
+      "probability": 83.7,
+      "expected_goals": {
+        "home": 1.36,
+        "away": 2.92
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0fyAsg",
+      "provider": "sportstatsapi",
+      "date": "2026-12-17",
+      "created_at": "2026-12-17T01:30:29.820594-06:00",
+      "kickoff": "2026-12-17T14:00:00-06:00",
+      "home": "CSKA Sofia",
+      "away": "Thun",
+      "league": "Conference League",
+      "market": "Over 1.5 goals",
+      "probability": 82.9,
+      "expected_goals": {
+        "home": 2.0,
+        "away": 1.96
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_1lic5G",
       "provider": "sportstatsapi",
