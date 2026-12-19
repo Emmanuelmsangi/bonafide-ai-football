@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-18T11:58:12.025423-06:00",
+  "updated_at": "2026-12-19T00:56:36.815442-06:00",
   "summary": {
-    "total_predictions": 110,
+    "total_predictions": 114,
     "settled_predictions": 76,
-    "pending": 34,
+    "pending": 38,
     "won": 54,
     "lost": 22,
     "void": 0,
@@ -49,10 +49,106 @@
         "won": 1,
         "lost": 0,
         "hit_rate": 100.0
+      },
+      {
+        "market": "Under 4.5 goals",
+        "total": 3,
+        "settled": 0,
+        "won": 0,
+        "lost": 0,
+        "hit_rate": null
+      },
+      {
+        "market": "Home team under 2.5 goals",
+        "total": 1,
+        "settled": 0,
+        "won": 0,
+        "lost": 0,
+        "hit_rate": null
       }
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_2Jvb3s",
+      "provider": "sportstatsapi",
+      "date": "2026-12-19",
+      "created_at": "2026-12-19T00:56:36.815442-06:00",
+      "kickoff": "2026-12-19T09:00:00-06:00",
+      "home": "Swindon Town",
+      "away": "Tranmere Rovers",
+      "league": "League Two",
+      "market": "Home team under 2.5 goals",
+      "probability": 98.4,
+      "expected_goals": {
+        "home": 0.52,
+        "away": 2.08
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1fJNNs",
+      "provider": "sportstatsapi",
+      "date": "2026-12-19",
+      "created_at": "2026-12-19T00:56:36.815442-06:00",
+      "kickoff": "2026-12-19T08:00:00-06:00",
+      "home": "Petrolul 52",
+      "away": "Voluntari",
+      "league": "Liga I",
+      "market": "Under 4.5 goals",
+      "probability": 97.6,
+      "expected_goals": {
+        "home": 0.88,
+        "away": 0.72
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1OraLk",
+      "provider": "sportstatsapi",
+      "date": "2026-12-19",
+      "created_at": "2026-12-19T00:56:36.815442-06:00",
+      "kickoff": "2026-12-19T09:00:00-06:00",
+      "home": "Plymouth Argyle",
+      "away": "Mansfield Town",
+      "league": "League One",
+      "market": "Under 4.5 goals",
+      "probability": 97.6,
+      "expected_goals": {
+        "home": 0.76,
+        "away": 0.84
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1KNdKS",
+      "provider": "sportstatsapi",
+      "date": "2026-12-19",
+      "created_at": "2026-12-19T00:56:36.815442-06:00",
+      "kickoff": "2026-12-19T09:00:00-06:00",
+      "home": "Burnley",
+      "away": "Stoke City",
+      "league": "Championship",
+      "market": "Under 4.5 goals",
+      "probability": 96.9,
+      "expected_goals": {
+        "home": 0.68,
+        "away": 1.04
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_28blgl",
       "provider": "sportstatsapi",
