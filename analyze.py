@@ -1086,73 +1086,43 @@ def poisson(lam, goals):
 
 
 def calculate_probabilities(home_xg, away_xg):
-
-    home_probs = [
-        poisson(home_xg, goals)
-        for goals in range(11)
-    ]
-
-    away_probs = [
-        poisson(away_xg, goals)
-        for goals in range(11)
-    ]
-
-    home_win = 0.0
-    draw = 0.0
-    away_win = 0.0
-
-    over15 = 0.0
-    over25 = 0.0
-    over35 = 0.0
-
-    btts_yes = 0.0
-
-    for home_goals in range(11):
-
-        for away_goals in range(11):
-
-            probability = (
-                home_probs[home_goals]
-                * away_probs[away_goals]
-            )
-
-            total_goals = home_goals + away_goals
-
-            if home_goals > away_goals:
-                home_win += probability
-
-            elif home_goals == away_goals:
-                draw += probability
-
-            else:
-                away_win += probability
-
-            if total_goals >= 2:
-                over15 += probability
-
-            if total_goals >= 3:
-                over25 += probability
-
-            if total_goals >= 4:
-                over35 += probability
-
-            if home_goals > 0 and away_goals > 0:
-                btts_yes += probability
-
-    return {
-        "Home win": home_win,
-        "Draw": draw,
-        "Away win": away_win,
-        "Home or Draw (1X)": home_win + draw,
-        "Away or Draw (X2)": away_win + draw,
-        "Over 1.5 goals": over15,
-        "Under 3.5 goals": 1 - over35,
-        "Over 2.5 goals": over25,
-        "Under 2.5 goals": 1 - over25,
-        "Both teams to score — Yes": btts_yes,
-        "Both teams to score — No": 1 - btts_yes
+    home_probs = [poisson(home_xg, goals) for goals in range(11)]
+    away_probs = [poisson(away_xg, goals) for goals in range(11)]
+    markets = {
+        "Home win": 0.0, "Draw": 0.0, "Away win": 0.0,
+        "Over 1.5 goals": 0.0, "Under 1.5 goals": 0.0,
+        "Over 2.5 goals": 0.0, "Under 2.5 goals": 0.0,
+        "Over 3.5 goals": 0.0, "Under 3.5 goals": 0.0,
+        "Under 4.5 goals": 0.0, "Both teams to score — Yes": 0.0
     }
-
+    for hg in range(11):
+        for ag in range(11):
+            probability = home_probs[hg] * away_probs[ag]
+            total = hg + ag
+            if hg > ag:
+                markets["Home win"] += probability
+            elif hg == ag:
+                markets["Draw"] += probability
+            else:
+                markets["Away win"] += probability
+            for line in (1.5, 2.5, 3.5, 4.5):
+                if total < line:
+                    markets[f"Under {line} goals"] += probability
+            if total >= 2:
+                markets["Over 1.5 goals"] += probability
+            if total >= 3:
+                markets["Over 2.5 goals"] += probability
+            if total >= 4:
+                markets["Over 3.5 goals"] += probability
+            if hg > 0 and ag > 0:
+                markets["Both teams to score — Yes"] += probability
+    markets["Home or Draw (1X)"] = markets["Home win"] + markets["Draw"]
+    markets["Away or Draw (X2)"] = markets["Away win"] + markets["Draw"]
+    markets["Both teams to score — No"] = 1.0 - markets["Both teams to score — Yes"]
+    for side, probs in (("Home", home_probs), ("Away", away_probs)):
+        for line in (0.5, 1.5, 2.5):
+            markets[f"{side} team under {line} goals"] = sum(probs[:int(line) + 1])
+    return markets
 
 
 # ============================================================
@@ -1216,24 +1186,26 @@ def evaluate_market(market, home_goals, away_goals):
         "Home or Draw (1X)": home_goals >= away_goals,
         "Away or Draw (X2)": away_goals >= home_goals,
         "Over 1.5 goals": total >= 2,
-        "Under 3.5 goals": total <= 3,
+        "Under 1.5 goals": total <= 1,
         "Over 2.5 goals": total >= 3,
         "Under 2.5 goals": total <= 2,
-        "Both teams to score — Yes": (
-            home_goals > 0 and away_goals > 0
-        ),
-        "Both teams to score — No": (
-            home_goals == 0 or away_goals == 0
-        )
+        "Over 3.5 goals": total >= 4,
+        "Under 3.5 goals": total <= 3,
+        "Under 4.5 goals": total <= 4,
+        "Home team under 0.5 goals": home_goals == 0,
+        "Home team under 1.5 goals": home_goals <= 1,
+        "Home team under 2.5 goals": home_goals <= 2,
+        "Away team under 0.5 goals": away_goals == 0,
+        "Away team under 1.5 goals": away_goals <= 1,
+        "Away team under 2.5 goals": away_goals <= 2,
+        "Both teams to score — Yes": home_goals > 0 and away_goals > 0,
+        "Both teams to score — No": home_goals == 0 or away_goals == 0
     }
 
-    # Keep settlement support for the one experimental Under 5.5
-    # prediction already stored in history. This does not add new
-    # prediction markets or change the original model's selections.
+    # Legacy markets remain settleable for predictions already in history.
     for line in (4.5, 5.5):
-        label = str(line)
-        outcomes[f"Over {label} goals"] = total > line
-        outcomes[f"Under {label} goals"] = total < line
+        outcomes[f"Over {line} goals"] = total > line
+        outcomes[f"Under {line} goals"] = total < line
 
     return outcomes.get(market)
 
@@ -1478,7 +1450,7 @@ def get_market_calibration():
         predictions = []
 
     calibration = {}
-    supported_markets = {"Over 1.5 goals", "Under 3.5 goals"}
+    supported_markets = {item.get("market") for item in predictions if item.get("market")}
     for market in supported_markets:
         settled = [
             item for item in predictions
@@ -1780,110 +1752,105 @@ def main():
 
             diagnostic["fixtures_analyzed"] += 1
 
-            # Only retain markets with meaningful historical evidence.
-            # Away-or-Draw is excluded because its current settled hit rate is
-            # only 20% (1 win from 5); the other low-sample markets are not
-            # promoted until they have a larger track record.
-            recommendation_markets = {
-                market_name: probabilities[market_name]
-                for market_name in ("Over 1.5 goals", "Under 3.5 goals")
+            # Prioritize full-game unders, then home-team unders, away-team
+            # unders, home wins and away wins. Limit each fixture to one pick.
+            market_priority = {
+                "Under 1.5 goals": (0, 2.0),
+                "Under 2.5 goals": (0, 2.0),
+                "Under 3.5 goals": (0, 2.0),
+                "Under 4.5 goals": (0, 2.0),
+                "Home team under 0.5 goals": (1, 1.5),
+                "Home team under 1.5 goals": (1, 1.5),
+                "Home team under 2.5 goals": (1, 1.5),
+                "Away team under 0.5 goals": (2, 1.0),
+                "Away team under 1.5 goals": (2, 1.0),
+                "Away team under 2.5 goals": (2, 1.0),
+                "Home win": (3, 0.5),
+                "Away win": (4, 0.0)
             }
 
             eligible_markets = []
-            for market_name, raw_probability in recommendation_markets.items():
-                market_history = market_calibration.get(market_name)
-                if not market_history:
+            for market_name, (priority_group, priority_bonus) in market_priority.items():
+                raw_probability = probabilities.get(market_name)
+                if raw_probability is None:
                     continue
-
-                # Blend the model estimate with observed historical performance.
-                # This is a cautious interim adjustment, not a fully validated
-                # statistical calibration model.
-                calibrated_probability = (
-                    0.40 * raw_probability
-                    + 0.60 * market_history["hit_rate"]
-                )
-                eligible_markets.append((
-                    market_name,
-                    raw_probability,
-                    calibrated_probability,
-                    market_history["sample"]
-                ))
+                market_history = market_calibration.get(market_name)
+                if market_history:
+                    probability = (
+                        0.40 * raw_probability
+                        + 0.60 * market_history["hit_rate"]
+                    )
+                    calibration_sample = market_history["sample"]
+                else:
+                    probability = raw_probability
+                    calibration_sample = 0
+                if probability * 100 < MIN_PROBABILITY:
+                    continue
+                eligible_markets.append({
+                    "market": market_name,
+                    "raw_probability": raw_probability,
+                    "probability": probability,
+                    "priority_group": priority_group,
+                    "priority_bonus": priority_bonus,
+                    "calibration_sample": calibration_sample
+                })
 
             if not eligible_markets:
                 continue
 
-            market, raw_probability, probability, calibration_sample = max(
+            selected = max(
                 eligible_markets,
-                key=lambda item: item[2]
+                key=lambda item: (
+                    item["probability"] * 100 + item["priority_bonus"],
+                    -item["priority_group"]
+                )
             )
-
-            probability_percent = probability * 100
-            raw_probability_percent = raw_probability * 100
-
-            if probability_percent < MIN_PROBABILITY:
-                continue
+            market = selected["market"]
+            probability_percent = selected["probability"] * 100
+            raw_probability_percent = selected["raw_probability"] * 100
+            calibration_sample = selected["calibration_sample"]
 
             picks.append({
-
                 "fixture_id": fixture["fixture"]["id"],
-
                 "home": home_name,
                 "away": away_name,
-
-                "league": league.get(
-                    "name",
-                    "Competition"
-                ),
-
+                "league": league.get("name", "Competition"),
                 "country": country,
-
                 "kickoff": kickoff,
-
                 "market": market,
-
-                "probability": round(
-                    probability_percent,
-                    1
-                ),
-
+                "market_priority": selected["priority_group"],
+                "probability": round(probability_percent, 1),
                 "raw_model_probability": round(raw_probability_percent, 1),
                 "calibration_sample": calibration_sample,
-
                 "odds": "Not available",
-
                 "all_probabilities": {
                     key: round(value * 100, 1)
                     for key, value in probabilities.items()
                 },
-
                 "expected_goals": {
                     "home": round(home_xg, 2),
                     "away": round(away_xg, 2)
                 },
-
                 "data_quality": (
                     "Last five completed matches across available competitions; "
-                    "probability adjusted using prior settled results for this market"
+                    + ("market estimate adjusted using settled history"
+                       if calibration_sample else "Poisson estimate; no settled calibration sample yet")
                 ),
-
                 "form_source": {
                     "home": home_source,
                     "away": away_source
                 },
-
                 "recent_form": {
                     "home": home_form["matches"],
                     "away": away_form["matches"]
                 },
-
                 "reason": (
                     "Estimated using each team's last five completed matches. "
                     f"Expected goals: {home_xg:.2f} - {away_xg:.2f}. "
-                    f"Adjusted using {calibration_sample} prior settled predictions "
-                    f"for {market}."
+                    + (f"Adjusted using {calibration_sample} prior settled predictions for {market}."
+                       if calibration_sample else f"Based on the Poisson estimate for {market}; historical calibration is not yet available.")
                 )
             })
-
         except Exception as error:
 
             fixtures_skipped += 1
@@ -1934,7 +1901,10 @@ def main():
     # --------------------------------------------------------
 
     picks.sort(
-        key=lambda item: item["probability"],
+        key=lambda item: (
+            item["probability"] + {0: 2.0, 1: 1.5, 2: 1.0, 3: 0.5, 4: 0.0}.get(item.get("market_priority", 4), 0.0),
+            item["probability"]
+        ),
         reverse=True
     )
 
@@ -1985,10 +1955,9 @@ def main():
         "diagnostic_examples": examples,
 
         "notice": (
-            "Probabilities are conservative estimates blended with prior settled performance "
-            "for Over 1.5 and Under 3.5 goals only. Away-or-Draw is excluded pending review. "
-            "The model uses each team's last five completed matches across available competitions. "
-            "Historical coverage and team-name matching may vary. Odds are not supplied. "
+            "Top selections prioritize full-match unders, home-team unders, away-team unders, then home and away wins. "
+            "Probabilities use a Poisson model based on each team's last five completed matches; market-specific historical calibration is applied only after at least ten settled examples. "
+            "These estimates are not guarantees. Historical coverage and team-name matching may vary. Odds are not supplied. "
             "Fixtures are combined from SportStatsAPI and PitchAPI; historical form comes from the open-matchday results dataset."
         )
     }
