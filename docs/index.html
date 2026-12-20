@@ -104,6 +104,7 @@ async function loadData(){
     '<div class="market">'+escapeHTML(p.market)+'</div>'+
     '<div class="prob">'+escapeHTML(p.probability)+'%</div><div class="meta">Estimated probability · not a guarantee</div>'+
     '<div class="pill">Odds: '+escapeHTML(p.odds)+'</div>'+
+    (p.expected_yellow_cards!==null && p.expected_yellow_cards!==undefined ? '<div class="pill">Expected yellow cards: '+escapeHTML(p.expected_yellow_cards)+'</div>' : '')+
     '<p class="meta">'+escapeHTML(p.reason)+'</p><p class="meta">'+escapeHTML(p.data_quality)+'<br>Kickoff: '+new Date(p.kickoff).toLocaleString()+'</p>'+
    '</article>').join('');
   }
