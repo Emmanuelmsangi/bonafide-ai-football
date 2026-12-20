@@ -1482,7 +1482,7 @@ def update_performance_tracker(new_picks, now, provider_matches):
 def get_market_calibration():
     """
     Build a conservative, market-specific adjustment from prior settled picks.
-    Only markets with at least 10 settled results are calibrated.
+    Only markets with at least 30 settled results are calibrated.
     """
     try:
         with open(PERFORMANCE_FILE, "r", encoding="utf-8") as file:
@@ -1655,7 +1655,11 @@ def build_pitchapi_card_forms(fixtures, now, history=None):
                 event_type = normalize(event.get("event_type") or event.get("type") or "")
                 if "yellow" in event_type and "second" not in event_type and "red" not in event_type:
                     event_team_id = event.get("team_id")
-                    if team_id is None or str(event_team_id) == str(team_id):
+                    if event_team_id is None:
+                        event_team_id = (event.get("team") or {}).get("id")
+                    # Missing team attribution is not enough to infer which side
+                    # received a card; omit it rather than double-counting.
+                    if team_id is not None and event_team_id is not None and str(event_team_id) == str(team_id):
                         yellow_count += 1
             card_counts.append(yellow_count)
 
