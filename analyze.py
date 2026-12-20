@@ -1175,13 +1175,36 @@ def match_result_for_prediction(prediction, provider_matches, now):
     if len(candidates) > 1 and candidates[0][0] - candidates[1][0] < 0.03:
         return None
     match = candidates[0][1]
+    yellow_cards = None
+    if "yellow cards" in str(prediction.get("market", "")).lower():
+        api_key = os.getenv("PITCHAPI_KEY", "").strip()
+        match_id = match.get("id")
+        if api_key and match_id:
+            try:
+                response = requests.get(
+                    f"https://api.pitchapi.dev/v1/matches/{match_id}/events",
+                    headers={"X-API-KEY": api_key},
+                    timeout=25
+                )
+                response.raise_for_status()
+                body = response.json()
+                events = (body.get("data") or {}).get("events")
+                if isinstance(events, list):
+                    yellow_cards = sum(
+                        1 for event in events
+                        if "yellow" in normalize(event.get("event_type") or event.get("type") or "")
+                        and "second" not in normalize(event.get("event_type") or event.get("type") or "")
+                        and "red" not in normalize(event.get("event_type") or event.get("type") or "")
+                    )
+            except (requests.RequestException, ValueError) as error:
+                print(f"Yellow-card settlement data unavailable for {match_id}: {error}")
     return {
         "status": sportstats_match_status(match),
         "status_code": str(match.get("status_code") or "").strip().lower(),
         "home_goals": (match.get("home_team") or {}).get("score"),
         "away_goals": (match.get("away_team") or {}).get("score"),
         "match_id": match.get("id"),
-        "yellow_cards": match.get("yellow_cards_total")
+        "yellow_cards": yellow_cards if yellow_cards is not None else match.get("yellow_cards_total")
     }
 
 
@@ -1401,6 +1424,10 @@ def update_performance_tracker(new_picks, now, provider_matches):
         )
 
         if outcome is None:
+            # Keep a card prediction pending if the result provider does not
+            # expose a complete event timeline; never convert missing data to VOID.
+            if "yellow cards" in str(item.get("market", "")).lower():
+                continue
             item["status"] = "VOID"
         else:
             item["status"] = "WON" if outcome else "LOST"
@@ -1548,7 +1575,7 @@ def pitchapi_match_to_sportstats(match, yellow_cards_total=None):
     }
 
 
-def build_pitchapi_card_forms(fixtures, now):
+def build_pitchapi_card_forms(fixtures, now, history=None):
     """Use the last five complete event timelines per team; omit incomplete samples."""
     api_key = os.getenv("PITCHAPI_KEY", "").strip()
     if not api_key:
@@ -1563,7 +1590,7 @@ def build_pitchapi_card_forms(fixtures, now):
     if not targets:
         return {}
 
-    history = fetch_pitchapi_history_matches(now)
+    history = history if history is not None else fetch_pitchapi_history_matches(now)
     histories = {key: [] for key in targets}
     for match in history:
         home = (match.get("home_team") or {}).get("name") or (match.get("home_team") or {}).get("display_name") or ""
@@ -1680,13 +1707,15 @@ def main():
     sportstats_fixtures = get_today_fixtures(date, provider_matches)
     pitchapi_fixtures = fetch_pitchapi_today_fixtures(date)
     fixtures = merge_fixture_sources(sportstats_fixtures, pitchapi_fixtures)
-    pitchapi_card_forms = build_pitchapi_card_forms(fixtures, now)
+    pitchapi_history_matches = fetch_pitchapi_history_matches(now, days=45)
+    pitchapi_card_forms = build_pitchapi_card_forms(
+        fixtures, now, history=pitchapi_history_matches
+    )
 
-    # Add PitchAPI completed matches to the settlement feed as a fallback for
-    # older pending picks. Their card totals are enriched only when events exist.
+    # PitchAPI history also provides a secondary matching feed for older picks.
     pitchapi_result_matches = [
         pitchapi_match_to_sportstats(match)
-        for match in fetch_pitchapi_history_matches(now, days=30)
+        for match in pitchapi_history_matches
     ]
     provider_matches_for_tracker = provider_matches + pitchapi_result_matches
 
