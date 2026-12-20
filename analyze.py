@@ -1086,42 +1086,51 @@ def poisson(lam, goals):
 
 
 def calculate_probabilities(home_xg, away_xg):
-    home_probs = [poisson(home_xg, goals) for goals in range(11)]
-    away_probs = [poisson(away_xg, goals) for goals in range(11)]
+    """Generate a consistent probability for every supported goal market."""
+    limit = 16
+    home_probs = [poisson(home_xg, goals) for goals in range(limit)]
+    away_probs = [poisson(away_xg, goals) for goals in range(limit)]
     markets = {
         "Home win": 0.0, "Draw": 0.0, "Away win": 0.0,
-        "Over 1.5 goals": 0.0, "Under 1.5 goals": 0.0,
-        "Over 2.5 goals": 0.0, "Under 2.5 goals": 0.0,
-        "Over 3.5 goals": 0.0, "Under 3.5 goals": 0.0,
-        "Under 4.5 goals": 0.0, "Both teams to score — Yes": 0.0
+        "Home or Draw (1X)": 0.0, "Away or Draw (X2)": 0.0,
+        "Home or Away (12)": 0.0,
+        "Both teams to score — Yes": 0.0,
+        "Both teams to score — No": 0.0
     }
-    for hg in range(11):
-        for ag in range(11):
-            probability = home_probs[hg] * away_probs[ag]
+    total_probabilities = [0.0] * (limit * 2 - 1)
+    for hg, hp in enumerate(home_probs):
+        for ag, ap in enumerate(away_probs):
+            probability = hp * ap
             total = hg + ag
+            total_probabilities[total] += probability
             if hg > ag:
                 markets["Home win"] += probability
             elif hg == ag:
                 markets["Draw"] += probability
             else:
                 markets["Away win"] += probability
-            for line in (1.5, 2.5, 3.5, 4.5):
-                if total < line:
-                    markets[f"Under {line} goals"] += probability
-            if total >= 2:
-                markets["Over 1.5 goals"] += probability
-            if total >= 3:
-                markets["Over 2.5 goals"] += probability
-            if total >= 4:
-                markets["Over 3.5 goals"] += probability
+            if hg >= ag:
+                markets["Home or Draw (1X)"] += probability
+            if ag >= hg:
+                markets["Away or Draw (X2)"] += probability
+            if hg != ag:
+                markets["Home or Away (12)"] += probability
             if hg > 0 and ag > 0:
                 markets["Both teams to score — Yes"] += probability
-    markets["Home or Draw (1X)"] = markets["Home win"] + markets["Draw"]
-    markets["Away or Draw (X2)"] = markets["Away win"] + markets["Draw"]
+
     markets["Both teams to score — No"] = 1.0 - markets["Both teams to score — Yes"]
+    for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
+        threshold = int(line + 0.5)
+        under_probability = sum(total_probabilities[:threshold])
+        markets[f"Under {line} goals"] = under_probability
+        markets[f"Over {line} goals"] = max(0.0, 1.0 - under_probability)
+
     for side, probs in (("Home", home_probs), ("Away", away_probs)):
         for line in (0.5, 1.5, 2.5):
-            markets[f"{side} team under {line} goals"] = sum(probs[:int(line) + 1])
+            threshold = int(line + 0.5)
+            under_probability = sum(probs[:threshold])
+            markets[f"{side} team under {line} goals"] = under_probability
+            markets[f"{side} team over {line} goals"] = max(0.0, 1.0 - under_probability)
     return markets
 
 
@@ -1130,7 +1139,7 @@ def calculate_probabilities(home_xg, away_xg):
 # ============================================================
 
 PERFORMANCE_FILE = "docs/performance.json"
-FINAL_FIXTURE_STATUSES = {"FT"}
+FINAL_FIXTURE_STATUSES = {"FT", "AET", "PEN", "FINISHED", "FULL TIME", "AFTER EXTRA TIME", "AFTER PENALTIES"}
 VOID_FIXTURE_STATUSES = {"CANC", "ABD", "AWD", "WO", "CANCELLED", "POSTPONED", "ABANDONED", "WALKOVER"}
 
 
@@ -1171,41 +1180,43 @@ def match_result_for_prediction(prediction, provider_matches, now):
         "status_code": str(match.get("status_code") or "").strip().lower(),
         "home_goals": (match.get("home_team") or {}).get("score"),
         "away_goals": (match.get("away_team") or {}).get("score"),
-        "match_id": match.get("id")
+        "match_id": match.get("id"),
+        "yellow_cards": match.get("yellow_cards_total")
     }
 
 
-def evaluate_market(market, home_goals, away_goals):
-    """Settle one of the markets produced by calculate_probabilities."""
+def evaluate_market(market, home_goals, away_goals, yellow_cards=None):
+    """Settle match-result, total-goal, team-goal, BTTS and card markets."""
     total = home_goals + away_goals
-
     outcomes = {
         "Home win": home_goals > away_goals,
         "Draw": home_goals == away_goals,
         "Away win": away_goals > home_goals,
         "Home or Draw (1X)": home_goals >= away_goals,
         "Away or Draw (X2)": away_goals >= home_goals,
-        "Over 1.5 goals": total >= 2,
-        "Under 1.5 goals": total <= 1,
-        "Over 2.5 goals": total >= 3,
-        "Under 2.5 goals": total <= 2,
-        "Over 3.5 goals": total >= 4,
-        "Under 3.5 goals": total <= 3,
-        "Under 4.5 goals": total <= 4,
-        "Home team under 0.5 goals": home_goals == 0,
-        "Home team under 1.5 goals": home_goals <= 1,
-        "Home team under 2.5 goals": home_goals <= 2,
-        "Away team under 0.5 goals": away_goals == 0,
-        "Away team under 1.5 goals": away_goals <= 1,
-        "Away team under 2.5 goals": away_goals <= 2,
+        "Home or Away (12)": home_goals != away_goals,
         "Both teams to score — Yes": home_goals > 0 and away_goals > 0,
         "Both teams to score — No": home_goals == 0 or away_goals == 0
     }
 
-    # Legacy markets remain settleable for predictions already in history.
-    for line in (4.5, 5.5):
-        outcomes[f"Over {line} goals"] = total > line
-        outcomes[f"Under {line} goals"] = total < line
+    total_match = re.fullmatch(r"(Over|Under) (\d+\.5) goals", market or "")
+    if total_match:
+        direction, line_text = total_match.groups()
+        line = float(line_text)
+        outcomes[market] = total > line if direction == "Over" else total < line
+
+    team_match = re.fullmatch(r"(Home|Away) team (Over|Under) (\d+\.5) goals", market or "")
+    if team_match:
+        side, direction, line_text = team_match.groups()
+        goals = home_goals if side == "Home" else away_goals
+        line = float(line_text)
+        outcomes[market] = goals > line if direction == "Over" else goals < line
+
+    card_match = re.fullmatch(r"(Over|Under) (\d+\.5) yellow cards", market or "")
+    if card_match and yellow_cards is not None:
+        direction, line_text = card_match.groups()
+        line = float(line_text)
+        outcomes[market] = yellow_cards > line if direction == "Over" else yellow_cards < line
 
     return outcomes.get(market)
 
@@ -1346,6 +1357,7 @@ def update_performance_tracker(new_picks, now, provider_matches):
             "market": pick.get("market"),
             "probability": pick.get("probability"),
             "expected_goals": pick.get("expected_goals"),
+            "expected_yellow_cards": pick.get("expected_yellow_cards"),
             "status": "PENDING",
             "actual_score": None,
             "fixture_status": None,
@@ -1384,7 +1396,8 @@ def update_performance_tracker(new_picks, now, provider_matches):
         outcome = evaluate_market(
             item.get("market", ""),
             home_goals,
-            away_goals
+            away_goals,
+            result.get("yellow_cards")
         )
 
         if outcome is None:
@@ -1396,6 +1409,8 @@ def update_performance_tracker(new_picks, now, provider_matches):
             "home": home_goals,
             "away": away_goals
         }
+        if result.get("yellow_cards") is not None:
+            item["actual_yellow_cards"] = result.get("yellow_cards")
         item["settled_at"] = now.isoformat()
 
     predictions.sort(
@@ -1471,6 +1486,175 @@ def get_market_calibration():
 
 
 # ============================================================
+# PITCHAPI YELLOW-CARD HISTORY
+# ============================================================
+
+def fetch_pitchapi_history_matches(now, days=120):
+    """Load played PitchAPI matches within the free current/previous-season window."""
+    api_key = os.getenv("PITCHAPI_KEY", "").strip()
+    if not api_key:
+        print("PitchAPI card history unavailable: PITCHAPI_KEY is not configured.")
+        return []
+
+    from datetime import timedelta
+    matches_by_id = {}
+    today_utc = now.astimezone(ZoneInfo("UTC")).date()
+    for offset in range(1, days + 1):
+        day = (today_utc - timedelta(days=offset)).isoformat()
+        try:
+            response = requests.get(
+                f"https://api.pitchapi.dev/v1/date/{day}",
+                headers={"X-API-KEY": api_key},
+                timeout=30
+            )
+            if response.status_code == 403:
+                print(f"PitchAPI history window reached at {day}; stopping date scan.")
+                break
+            response.raise_for_status()
+            body = response.json()
+            if body.get("error"):
+                print(f"PitchAPI history warning for {day}: {body['error']}")
+                continue
+            day_matches = (body.get("data") or {}).get("matches") or []
+            for match in day_matches:
+                match_id = match.get("id")
+                if match_id:
+                    matches_by_id[str(match_id)] = match
+        except requests.RequestException as error:
+            print(f"PitchAPI history request failed for {day}: {error}")
+            continue
+
+    matches = list(matches_by_id.values())
+    print(f"PitchAPI historical matches available for card analysis: {len(matches)}")
+    return matches
+
+
+def pitchapi_match_to_sportstats(match, yellow_cards_total=None):
+    """Adapt a PitchAPI result to the tracker matching/settlement shape."""
+    home = match.get("home_team") or {}
+    away = match.get("away_team") or {}
+    status = str(match.get("status") or "").strip().lower()
+    finished = status in {"finished", "ft", "after_extra_time", "after_penalties", "aet", "pen"}
+    kickoff = match.get("time_utc") or match.get("kickoff") or match.get("date") or ""
+    return {
+        "id": match.get("id"),
+        "start_at": kickoff,
+        "status": "FT" if finished else status.upper(),
+        "status_code": "finished" if finished else status,
+        "home_team": {"name": home.get("name") or home.get("display_name"), "score": match.get("score_home")},
+        "away_team": {"name": away.get("name") or away.get("display_name"), "score": match.get("score_away")},
+        "league_name": (match.get("league") or {}).get("name") or match.get("league_name") or "Competition",
+        "yellow_cards_total": yellow_cards_total
+    }
+
+
+def build_pitchapi_card_forms(fixtures, now):
+    """Use the last five complete event timelines per team; omit incomplete samples."""
+    api_key = os.getenv("PITCHAPI_KEY", "").strip()
+    if not api_key:
+        return {}
+
+    targets = {}
+    for fixture in fixtures:
+        for side in ("home", "away"):
+            name = fixture.get("teams", {}).get(side, {}).get("name", "")
+            if name:
+                targets[normalize(name)] = name
+    if not targets:
+        return {}
+
+    history = fetch_pitchapi_history_matches(now)
+    histories = {key: [] for key in targets}
+    for match in history:
+        home = (match.get("home_team") or {}).get("name") or (match.get("home_team") or {}).get("display_name") or ""
+        away = (match.get("away_team") or {}).get("name") or (match.get("away_team") or {}).get("display_name") or ""
+        match_date = str(match.get("date") or match.get("time_utc") or match.get("kickoff") or "")[:10]
+        status = str(match.get("status") or "").lower()
+        if status not in {"finished", "ft", "after_extra_time", "after_penalties", "aet", "pen"}:
+            continue
+        if not match_date or not isinstance(match.get("score_home"), int) or not isinstance(match.get("score_away"), int):
+            continue
+        for key, target in targets.items():
+            if team_similarity(target, home) >= 0.90 or team_similarity(target, away) >= 0.90:
+                histories[key].append(match)
+
+    event_cache = {}
+    result = {}
+    for key, target in targets.items():
+        candidates = sorted(
+            histories.get(key, []),
+            key=lambda item: str(item.get("date") or item.get("time_utc") or item.get("kickoff") or ""),
+            reverse=True
+        )[:REQUIRED_FORM_MATCHES]
+        card_counts = []
+        for match in candidates:
+            match_id = match.get("id")
+            if not match_id:
+                continue
+            if match_id not in event_cache:
+                try:
+                    response = requests.get(
+                        f"https://api.pitchapi.dev/v1/matches/{match_id}/events",
+                        headers={"X-API-KEY": api_key},
+                        timeout=30
+                    )
+                    response.raise_for_status()
+                    body = response.json()
+                    data = body.get("data") or {}
+                    events = data.get("events")
+                    if not isinstance(events, list):
+                        event_cache[match_id] = None
+                    else:
+                        event_cache[match_id] = events
+                except (requests.RequestException, ValueError) as error:
+                    print(f"PitchAPI card events unavailable for match {match_id}: {error}")
+                    event_cache[match_id] = None
+            events = event_cache[match_id]
+            if events is None:
+                continue
+
+            home = match.get("home_team") or {}
+            away = match.get("away_team") or {}
+            home_name = home.get("name") or home.get("display_name") or ""
+            away_name = away.get("name") or away.get("display_name") or ""
+            if team_similarity(target, home_name) >= 0.90:
+                team_id = home.get("id")
+            elif team_similarity(target, away_name) >= 0.90:
+                team_id = away.get("id")
+            else:
+                continue
+            yellow_count = 0
+            for event in events:
+                event_type = normalize(event.get("event_type") or event.get("type") or "")
+                if "yellow" in event_type and "second" not in event_type and "red" not in event_type:
+                    event_team_id = event.get("team_id")
+                    if team_id is None or str(event_team_id) == str(team_id):
+                        yellow_count += 1
+            card_counts.append(yellow_count)
+
+        if len(card_counts) == REQUIRED_FORM_MATCHES:
+            result[key] = {
+                "matches": len(card_counts),
+                "average_yellow_cards": sum(card_counts) / len(card_counts),
+                "recent_yellow_cards": card_counts
+            }
+
+    print(f"Teams with complete five-match yellow-card samples: {len(result)} / {len(targets)}")
+    return result
+
+
+def calculate_yellow_card_probabilities(expected_cards):
+    """Poisson approximation for total yellow cards; red cards/second yellows excluded."""
+    probabilities = [poisson(max(0.1, expected_cards), count) for count in range(21)]
+    markets = {}
+    for line in (2.5, 3.5, 4.5, 5.5):
+        under = sum(probabilities[:int(line + 0.5)])
+        markets[f"Under {line} yellow cards"] = under
+        markets[f"Over {line} yellow cards"] = max(0.0, 1.0 - under)
+    return markets
+
+
+# ============================================================
 # MAIN ANALYSIS
 # ============================================================
 
@@ -1496,6 +1680,15 @@ def main():
     sportstats_fixtures = get_today_fixtures(date, provider_matches)
     pitchapi_fixtures = fetch_pitchapi_today_fixtures(date)
     fixtures = merge_fixture_sources(sportstats_fixtures, pitchapi_fixtures)
+    pitchapi_card_forms = build_pitchapi_card_forms(fixtures, now)
+
+    # Add PitchAPI completed matches to the settlement feed as a fallback for
+    # older pending picks. Their card totals are enriched only when events exist.
+    pitchapi_result_matches = [
+        pitchapi_match_to_sportstats(match)
+        for match in fetch_pitchapi_history_matches(now, days=30)
+    ]
+    provider_matches_for_tracker = provider_matches + pitchapi_result_matches
 
     print(
         f"Fixture sources: SportStatsAPI={len(sportstats_fixtures)}, "
@@ -1745,53 +1938,41 @@ def main():
                 )
             )
 
-            probabilities = calculate_probabilities(
-                home_xg,
-                away_xg
-            )
+            probabilities = calculate_probabilities(home_xg, away_xg)
+            expected_yellow_cards = None
+            home_card_form = pitchapi_card_forms.get(normalize(home_name))
+            away_card_form = pitchapi_card_forms.get(normalize(away_name))
+            if home_card_form and away_card_form:
+                expected_yellow_cards = (
+                    home_card_form["average_yellow_cards"]
+                    + away_card_form["average_yellow_cards"]
+                )
+                probabilities.update(calculate_yellow_card_probabilities(expected_yellow_cards))
 
             diagnostic["fixtures_analyzed"] += 1
 
-            # Prioritize full-game unders, then home-team unders, away-team
-            # unders, home wins and away wins. Limit each fixture to one pick.
-            market_priority = {
-                "Under 1.5 goals": (0, 2.0),
-                "Under 2.5 goals": (0, 2.0),
-                "Under 3.5 goals": (0, 2.0),
-                "Under 4.5 goals": (0, 2.0),
-                "Home team under 0.5 goals": (1, 1.5),
-                "Home team under 1.5 goals": (1, 1.5),
-                "Home team under 2.5 goals": (1, 1.5),
-                "Away team under 0.5 goals": (2, 1.0),
-                "Away team under 1.5 goals": (2, 1.0),
-                "Away team under 2.5 goals": (2, 1.0),
-                "Home win": (3, 0.5),
-                "Away win": (4, 0.0)
-            }
-
+            # Compare every supported market on the same probability scale.
+            # Card markets enter only when both teams have five complete event samples.
             eligible_markets = []
-            for market_name, (priority_group, priority_bonus) in market_priority.items():
-                raw_probability = probabilities.get(market_name)
-                if raw_probability is None:
-                    continue
+            for market_name, raw_probability in probabilities.items():
                 market_history = market_calibration.get(market_name)
-                if market_history:
+                if market_history and market_history["sample"] >= 30:
+                    # Keep the model dominant; small empirical samples must not
+                    # overwhelm the underlying estimate.
                     probability = (
-                        0.40 * raw_probability
-                        + 0.60 * market_history["hit_rate"]
+                        0.80 * raw_probability
+                        + 0.20 * market_history["hit_rate"]
                     )
                     calibration_sample = market_history["sample"]
                 else:
                     probability = raw_probability
-                    calibration_sample = 0
+                    calibration_sample = market_history["sample"] if market_history else 0
                 if probability * 100 < MIN_PROBABILITY:
                     continue
                 eligible_markets.append({
                     "market": market_name,
                     "raw_probability": raw_probability,
                     "probability": probability,
-                    "priority_group": priority_group,
-                    "priority_bonus": priority_bonus,
                     "calibration_sample": calibration_sample
                 })
 
@@ -1800,10 +1981,7 @@ def main():
 
             selected = max(
                 eligible_markets,
-                key=lambda item: (
-                    item["probability"] * 100 + item["priority_bonus"],
-                    -item["priority_group"]
-                )
+                key=lambda item: (item["probability"], item["raw_probability"])
             )
             market = selected["market"]
             probability_percent = selected["probability"] * 100
@@ -1818,7 +1996,6 @@ def main():
                 "country": country,
                 "kickoff": kickoff,
                 "market": market,
-                "market_priority": selected["priority_group"],
                 "probability": round(probability_percent, 1),
                 "raw_model_probability": round(raw_probability_percent, 1),
                 "calibration_sample": calibration_sample,
@@ -1831,6 +2008,15 @@ def main():
                     "home": round(home_xg, 2),
                     "away": round(away_xg, 2)
                 },
+                "expected_yellow_cards": (
+                    round(expected_yellow_cards, 2)
+                    if expected_yellow_cards is not None
+                    else None
+                ),
+                "yellow_card_form": {
+                    "home": home_card_form,
+                    "away": away_card_form
+                } if expected_yellow_cards is not None else None,
                 "data_quality": (
                     "Last five completed matches across available competitions; "
                     + ("market estimate adjusted using settled history"
@@ -1901,17 +2087,18 @@ def main():
     # --------------------------------------------------------
 
     picks.sort(
-        key=lambda item: (
-            item["probability"] + {0: 2.0, 1: 1.5, 2: 1.0, 3: 0.5, 4: 0.0}.get(item.get("market_priority", 4), 0.0),
-            item["probability"]
-        ),
+        key=lambda item: (item["probability"], item["raw_model_probability"]),
         reverse=True
     )
 
+    # One best market per fixture is selected above; keep the five strongest
+    # distinct matches and never pad the list with weak alternatives.
     picks = picks[:5]
 
     # Save and update the persistent performance history.
-    performance_tracker = update_performance_tracker(picks, now, provider_matches)
+    performance_tracker = update_performance_tracker(
+        picks, now, provider_matches_for_tracker
+    )
 
     # --------------------------------------------------------
     # DASHBOARD DATA
@@ -1955,10 +2142,10 @@ def main():
         "diagnostic_examples": examples,
 
         "notice": (
-            "Top selections prioritize full-match unders, home-team unders, away-team unders, then home and away wins. "
-            "Probabilities use a Poisson model based on each team's last five completed matches; market-specific historical calibration is applied only after at least ten settled examples. "
-            "These estimates are not guarantees. Historical coverage and team-name matching may vary. Odds are not supplied. "
-            "Fixtures are combined from SportStatsAPI and PitchAPI; historical form comes from the open-matchday results dataset."
+            "Selections compare match result, double chance, full-time goals, team goals, BTTS and eligible yellow-card markets without an UNDER priority bonus. "
+            "Goal probabilities use each team's last five completed matches. Yellow-card probabilities are shown only when PitchAPI supplies complete event data for the last five matches for both teams. "
+            "Historical calibration is used conservatively only after 30 settled examples for that market. These estimates are not guarantees; odds are not supplied. "
+            "Fixtures are combined from SportStatsAPI and PitchAPI; goal history comes from open-matchday and card history from PitchAPI events."
         )
     }
 
