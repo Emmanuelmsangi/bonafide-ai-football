@@ -1526,7 +1526,7 @@ def fetch_pitchapi_history_matches(now, days=120):
     from datetime import timedelta
     matches_by_id = {}
     today_utc = now.astimezone(ZoneInfo("UTC")).date()
-    for offset in range(1, days + 1):
+    for offset in range(1, min(days, 30) + 1):
         day = (today_utc - timedelta(days=offset)).isoformat()
         try:
             response = requests.get(
@@ -1607,6 +1607,7 @@ def build_pitchapi_card_forms(fixtures, now, history=None):
 
     event_cache = {}
     result = {}
+    max_event_requests = 120
     for key, target in targets.items():
         candidates = sorted(
             histories.get(key, []),
@@ -1617,6 +1618,8 @@ def build_pitchapi_card_forms(fixtures, now, history=None):
         for match in candidates:
             match_id = match.get("id")
             if not match_id:
+                continue
+            if match_id not in event_cache and len(event_cache) >= max_event_requests:
                 continue
             if match_id not in event_cache:
                 try:
@@ -1711,7 +1714,7 @@ def main():
     sportstats_fixtures = get_today_fixtures(date, provider_matches)
     pitchapi_fixtures = fetch_pitchapi_today_fixtures(date)
     fixtures = merge_fixture_sources(sportstats_fixtures, pitchapi_fixtures)
-    pitchapi_history_matches = fetch_pitchapi_history_matches(now, days=45)
+    pitchapi_history_matches = fetch_pitchapi_history_matches(now, days=30)
     pitchapi_card_forms = build_pitchapi_card_forms(
         fixtures, now, history=pitchapi_history_matches
     )
