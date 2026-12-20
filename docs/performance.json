@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-19T11:26:35.835247-06:00",
+  "updated_at": "2026-12-20T11:35:56.352232-06:00",
   "summary": {
-    "total_predictions": 118,
+    "total_predictions": 121,
     "settled_predictions": 76,
-    "pending": 42,
+    "pending": 45,
     "won": 54,
     "lost": 22,
     "void": 0,
@@ -60,7 +60,7 @@
       },
       {
         "market": "Home team under 2.5 goals",
-        "total": 2,
+        "total": 3,
         "settled": 0,
         "won": 0,
         "lost": 0,
@@ -68,7 +68,7 @@
       },
       {
         "market": "Away team under 2.5 goals",
-        "total": 2,
+        "total": 4,
         "settled": 0,
         "won": 0,
         "lost": 0,
@@ -77,6 +77,66 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3JvQpY",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T11:35:56.352232-06:00",
+      "kickoff": "2026-12-20T13:45:00-06:00",
+      "home": "Atalanta",
+      "away": "Napoli",
+      "league": "Serie A",
+      "market": "Away team under 2.5 goals",
+      "probability": 95.3,
+      "expected_goals": {
+        "home": 2.36,
+        "away": 0.8
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_20iSAz",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T11:35:56.352232-06:00",
+      "kickoff": "2026-12-20T14:00:00-06:00",
+      "home": "Castellón",
+      "away": "Granada",
+      "league": "LaLiga2",
+      "market": "Away team under 2.5 goals",
+      "probability": 99.2,
+      "expected_goals": {
+        "home": 2.44,
+        "away": 0.4
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0O5DlT",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T11:35:56.352232-06:00",
+      "kickoff": "2026-12-20T07:30:00-06:00",
+      "home": "Stellenbosch FC",
+      "away": "Mamelodi Sundowns FC",
+      "league": "Premier Soccer League",
+      "market": "Home team under 2.5 goals",
+      "probability": 96.8,
+      "expected_goals": {
+        "home": 0.68,
+        "away": 2.28
+      },
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_4aYM9l",
       "provider": "sportstatsapi",
