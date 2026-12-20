@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-20T11:35:56.352232-06:00",
+  "updated_at": "2026-12-20T13:08:47.440787-06:00",
   "summary": {
-    "total_predictions": 121,
-    "settled_predictions": 76,
-    "pending": 45,
-    "won": 54,
-    "lost": 22,
-    "void": 0,
-    "hit_rate": 71.1,
-    "brier_score": 0.2379,
+    "total_predictions": 124,
+    "settled_predictions": 105,
+    "pending": 16,
+    "won": 77,
+    "lost": 28,
+    "void": 3,
+    "hit_rate": 73.3,
+    "brier_score": 0.2239,
     "by_market": [
       {
         "market": "Over 1.5 goals",
         "total": 78,
-        "settled": 45,
-        "won": 35,
-        "lost": 10,
-        "hit_rate": 77.8
+        "settled": 69,
+        "won": 56,
+        "lost": 13,
+        "hit_rate": 81.2
       },
       {
         "market": "Under 3.5 goals",
@@ -29,10 +29,18 @@
       {
         "market": "Away or Draw (X2)",
         "total": 6,
-        "settled": 5,
+        "settled": 6,
         "won": 1,
-        "lost": 4,
-        "hit_rate": 20.0
+        "lost": 5,
+        "hit_rate": 16.7
+      },
+      {
+        "market": "Under 4.5 goals",
+        "total": 4,
+        "settled": 4,
+        "won": 2,
+        "lost": 2,
+        "hit_rate": 50.0
       },
       {
         "market": "Home or Draw (1X)",
@@ -51,8 +59,16 @@
         "hit_rate": 100.0
       },
       {
-        "market": "Under 4.5 goals",
-        "total": 4,
+        "market": "Over 2.5 yellow cards",
+        "total": 1,
+        "settled": 0,
+        "won": 0,
+        "lost": 0,
+        "hit_rate": null
+      },
+      {
+        "market": "Over 0.5 goals",
+        "total": 2,
         "settled": 0,
         "won": 0,
         "lost": 0,
@@ -77,6 +93,69 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_4QtsSs",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T13:08:47.440787-06:00",
+      "kickoff": "2026-12-20T12:15:00-06:00",
+      "home": "K. Lierse SK",
+      "away": "Genk U23",
+      "league": "Challenger Pro League",
+      "market": "Over 0.5 goals",
+      "probability": 96.5,
+      "expected_goals": {
+        "home": 1.96,
+        "away": 1.4
+      },
+      "expected_yellow_cards": 4.6,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3upOb8",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T13:08:47.440787-06:00",
+      "kickoff": "2026-12-20T11:30:00-06:00",
+      "home": "Union St.Gilloise",
+      "away": "Club Brugge",
+      "league": "First Division A",
+      "market": "Over 0.5 goals",
+      "probability": 96.5,
+      "expected_goals": {
+        "home": 2.12,
+        "away": 1.24
+      },
+      "expected_yellow_cards": 3.0,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_35cbav",
+      "provider": "sportstatsapi",
+      "date": "2026-12-20",
+      "created_at": "2026-12-20T13:08:47.440787-06:00",
+      "kickoff": "2026-12-20T11:30:00-06:00",
+      "home": "Sporting Gijón",
+      "away": "Leganés",
+      "league": "LaLiga2",
+      "market": "Over 2.5 yellow cards",
+      "probability": 97.8,
+      "expected_goals": {
+        "home": 1.72,
+        "away": 1.44
+      },
+      "expected_yellow_cards": 7.4,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3JvQpY",
       "provider": "sportstatsapi",
@@ -152,10 +231,13 @@
         "home": 0.8,
         "away": 2.04
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "VOID",
+      "actual_score": {
+        "home": 0,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1zaNRf",
@@ -172,10 +254,13 @@
         "home": 1.6,
         "away": 0.84
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "VOID",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1fTHjR",
@@ -212,10 +297,13 @@
         "home": 1.04,
         "away": 0.92
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_2Jvb3s",
@@ -232,10 +320,13 @@
         "home": 0.52,
         "away": 2.08
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "VOID",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1fJNNs",
@@ -252,10 +343,13 @@
         "home": 0.88,
         "away": 0.72
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 4,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1OraLk",
@@ -272,10 +366,13 @@
         "home": 0.76,
         "away": 0.84
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1KNdKS",
@@ -292,10 +389,13 @@
         "home": 0.68,
         "away": 1.04
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 3,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_28blgl",
@@ -312,10 +412,13 @@
         "home": 2.0,
         "away": 1.64
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3g9kon",
@@ -332,10 +435,13 @@
         "home": 1.72,
         "away": 2.16
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 6
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_2g4lNs",
@@ -352,10 +458,13 @@
         "home": 2.52,
         "away": 1.2
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_2QOYXw",
@@ -372,10 +481,13 @@
         "home": 2.2,
         "away": 1.68
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_25EulV",
@@ -392,10 +504,13 @@
         "home": 3.04,
         "away": 1.08
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0ReaBx",
@@ -412,10 +527,13 @@
         "home": 1.52,
         "away": 1.8
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3rEsg8",
@@ -432,10 +550,13 @@
         "home": 1.8,
         "away": 1.56
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3IXRBJ",
@@ -452,10 +573,13 @@
         "home": 1.44,
         "away": 1.92
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1QDBFq",
@@ -472,10 +596,13 @@
         "home": 1.36,
         "away": 2.92
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0fyAsg",
@@ -492,10 +619,13 @@
         "home": 2.0,
         "away": 1.96
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 4,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_1lic5G",
@@ -512,10 +642,13 @@
         "home": 1.52,
         "away": 0.84
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3aIT3x",
@@ -578,10 +711,13 @@
         "home": 2.36,
         "away": 1.2
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_32GhsV",
@@ -598,10 +734,13 @@
         "home": 2.76,
         "away": 1.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0oJT4h",
@@ -661,10 +800,13 @@
         "home": 2.16,
         "away": 2.76
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_2Kiiic",
@@ -701,10 +843,13 @@
         "home": 1.08,
         "away": 1.96
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0PM2ER",
@@ -721,10 +866,13 @@
         "home": 2.4,
         "away": 1.44
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0ECStZ",
@@ -741,10 +889,13 @@
         "home": 1.48,
         "away": 1.6
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_07uFXC",
@@ -761,10 +912,13 @@
         "home": 0.84,
         "away": 2.0
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3m2ne6",
@@ -781,10 +935,13 @@
         "home": 2.56,
         "away": 2.12
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3XnIBj",
@@ -801,10 +958,13 @@
         "home": 2.36,
         "away": 2.36
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_3717DG",
@@ -821,10 +981,13 @@
         "home": 2.96,
         "away": 2.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_2mCXIJ",
@@ -841,10 +1004,13 @@
         "home": 1.44,
         "away": 2.52
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 0,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "m_0T5GTQ",
@@ -861,10 +1027,13 @@
         "home": 3.04,
         "away": 1.28
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "None",
@@ -979,10 +1148,13 @@
         "home": 0.84,
         "away": 2.92
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "1580710",
@@ -1017,10 +1189,13 @@
         "home": 1.92,
         "away": 2.64
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 4,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-20T13:08:47.440787-06:00"
     },
     {
       "fixture_id": "1557830",
