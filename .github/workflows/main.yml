@@ -59,7 +59,7 @@ jobs:
             git commit -m "Update BONAFIDE AI performance history"
             # Rebase the generated performance update onto the latest main
             # so concurrent source/documentation commits cannot reject the push.
-            git pull --rebase origin main
+            git pull --rebase -X ours origin main
             git push
           fi
 
