@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-21T00:25:19.998706-06:00",
+  "updated_at": "2026-12-21T00:44:19.724488-06:00",
   "summary": {
-    "total_predictions": 126,
+    "total_predictions": 127,
     "settled_predictions": 108,
-    "pending": 13,
+    "pending": 14,
     "won": 80,
     "lost": 28,
     "void": 5,
@@ -52,7 +52,7 @@
       },
       {
         "market": "Over 0.5 goals",
-        "total": 3,
+        "total": 4,
         "settled": 2,
         "won": 2,
         "lost": 0,
@@ -93,6 +93,27 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3sJ3mI",
+      "provider": "sportstatsapi",
+      "date": "2026-12-21",
+      "created_at": "2026-12-21T00:44:19.724488-06:00",
+      "kickoff": "2026-12-21T12:30:00-06:00",
+      "home": "Maccabi Haifa",
+      "away": "Maccabi Tel Aviv",
+      "league": "Ligat ha'Al",
+      "market": "Over 0.5 goals",
+      "probability": 96.9,
+      "expected_goals": {
+        "home": 1.36,
+        "away": 2.1
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3iFHfS",
       "provider": "sportstatsapi",
