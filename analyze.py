@@ -42,7 +42,7 @@ DATA_ZIP_URL = (
 
 MIN_PROBABILITY = 62.0
 MAX_FIXTURES = 500
-REQUIRED_FORM_MATCHES = 5
+REQUIRED_FORM_MATCHES = 10
 
 HEADERS = {
     "User-Agent": "BONAFIDE-AI-Football-Predictor/2.0"
@@ -910,7 +910,7 @@ def find_team_aliases(team_name, rows):
 
 
 # ============================================================
-# LAST FIVE MATCHES FROM ALL AVAILABLE COMPETITIONS
+# LAST TEN MATCHES FROM ALL AVAILABLE COMPETITIONS
 # ============================================================
 
 def team_form_from_history(
@@ -1576,7 +1576,7 @@ def pitchapi_match_to_sportstats(match, yellow_cards_total=None):
 
 
 def build_pitchapi_card_forms(fixtures, now, history=None):
-    """Use the last five complete event timelines per team; omit incomplete samples."""
+    """Use the last ten complete event timelines per team; omit incomplete samples."""
     api_key = os.getenv("PITCHAPI_KEY", "").strip()
     if not api_key:
         return {}
@@ -1673,7 +1673,7 @@ def build_pitchapi_card_forms(fixtures, now, history=None):
                 "recent_yellow_cards": card_counts
             }
 
-    print(f"Teams with complete five-match yellow-card samples: {len(result)} / {len(targets)}")
+    print(f"Teams with complete ten-match yellow-card samples: {len(result)} / {len(targets)}")
     return result
 
 
@@ -1988,7 +1988,7 @@ def main():
             diagnostic["fixtures_analyzed"] += 1
 
             # Compare every supported market on the same probability scale.
-            # Card markets enter only when both teams have five complete event samples.
+            # Card markets enter only when both teams have ten complete event samples.
             eligible_markets = []
             for market_name, raw_probability in probabilities.items():
                 market_history = market_calibration.get(market_name)
@@ -2054,7 +2054,7 @@ def main():
                     "away": away_card_form
                 } if expected_yellow_cards is not None else None,
                 "data_quality": (
-                    "Last five completed matches across available competitions; "
+                    "Last ten completed matches across available competitions; "
                     + ("market estimate adjusted using settled history"
                        if calibration_sample else "Poisson estimate; no settled calibration sample yet")
                 ),
@@ -2067,7 +2067,7 @@ def main():
                     "away": away_form["matches"]
                 },
                 "reason": (
-                    "Estimated using each team's last five completed matches. "
+                    "Estimated using each team's last ten completed matches. "
                     f"Expected goals: {home_xg:.2f} - {away_xg:.2f}. "
                     + (f"Adjusted using {calibration_sample} prior settled predictions for {market}."
                        if calibration_sample else f"Based on the Poisson estimate for {market}; historical calibration is not yet available.")
@@ -2179,7 +2179,7 @@ def main():
 
         "notice": (
             "Selections compare match result, double chance, full-time goals, team goals, BTTS and eligible yellow-card markets without an UNDER priority bonus. "
-            "Goal probabilities use each team's last five completed matches. Yellow-card probabilities are shown only when PitchAPI supplies complete event data for the last five matches for both teams. "
+            "Goal probabilities use each team's last ten completed matches. Yellow-card probabilities are shown only when PitchAPI supplies complete event data for the last ten matches for both teams. "
             "Historical calibration is used conservatively only after 30 settled examples for that market. These estimates are not guarantees; odds are not supplied. "
             "Fixtures are combined from SportStatsAPI and PitchAPI; goal history comes from open-matchday and card history from PitchAPI events."
         )
