@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-20T13:16:41.380799-06:00",
+  "updated_at": "2026-12-21T00:25:19.998706-06:00",
   "summary": {
-    "total_predictions": 124,
-    "settled_predictions": 105,
-    "pending": 16,
-    "won": 77,
+    "total_predictions": 126,
+    "settled_predictions": 108,
+    "pending": 13,
+    "won": 80,
     "lost": 28,
-    "void": 3,
-    "hit_rate": 73.3,
-    "brier_score": 0.2239,
+    "void": 5,
+    "hit_rate": 74.1,
+    "brier_score": 0.2177,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -51,6 +51,14 @@
         "hit_rate": 100.0
       },
       {
+        "market": "Over 0.5 goals",
+        "total": 3,
+        "settled": 2,
+        "won": 2,
+        "lost": 0,
+        "hit_rate": 100.0
+      },
+      {
         "market": "Under 5.5 goals",
         "total": 1,
         "settled": 1,
@@ -61,22 +69,14 @@
       {
         "market": "Over 2.5 yellow cards",
         "total": 1,
-        "settled": 0,
-        "won": 0,
+        "settled": 1,
+        "won": 1,
         "lost": 0,
-        "hit_rate": null
-      },
-      {
-        "market": "Over 0.5 goals",
-        "total": 2,
-        "settled": 0,
-        "won": 0,
-        "lost": 0,
-        "hit_rate": null
+        "hit_rate": 100.0
       },
       {
         "market": "Home team under 2.5 goals",
-        "total": 3,
+        "total": 4,
         "settled": 0,
         "won": 0,
         "lost": 0,
@@ -94,6 +94,48 @@
   },
   "predictions": [
     {
+      "fixture_id": "m_3iFHfS",
+      "provider": "sportstatsapi",
+      "date": "2026-12-21",
+      "created_at": "2026-12-21T00:25:19.998706-06:00",
+      "kickoff": "2026-12-21T08:45:00-06:00",
+      "home": "Al Riyadh",
+      "away": "Al Hilal",
+      "league": "Saudi Pro League",
+      "market": "Home team under 2.5 goals",
+      "probability": 98.7,
+      "expected_goals": {
+        "home": 0.48,
+        "away": 2.52
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1K4kuY",
+      "provider": "sportstatsapi",
+      "date": "2026-12-21",
+      "created_at": "2026-12-21T00:25:19.998706-06:00",
+      "kickoff": "2026-12-21T14:00:00-06:00",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "league": "Premier League",
+      "market": "Over 0.5 goals",
+      "probability": 98.8,
+      "expected_goals": {
+        "home": 1.88,
+        "away": 2.56
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "m_4QtsSs",
       "provider": "sportstatsapi",
       "date": "2026-12-20",
@@ -109,10 +151,13 @@
         "away": 1.4
       },
       "expected_yellow_cards": 4.6,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-21T00:25:19.998706-06:00"
     },
     {
       "fixture_id": "m_3upOb8",
@@ -130,10 +175,13 @@
         "away": 1.24
       },
       "expected_yellow_cards": 3.0,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-21T00:25:19.998706-06:00"
     },
     {
       "fixture_id": "m_35cbav",
@@ -151,10 +199,14 @@
         "away": 1.44
       },
       "expected_yellow_cards": 7.4,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 3,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-21T00:25:19.998706-06:00",
+      "actual_yellow_cards": 3
     },
     {
       "fixture_id": "m_3JvQpY",
@@ -171,10 +223,13 @@
         "home": 2.36,
         "away": 0.8
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "VOID",
+      "actual_score": {
+        "home": 2,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-21T00:25:19.998706-06:00"
     },
     {
       "fixture_id": "m_20iSAz",
@@ -191,10 +246,13 @@
         "home": 2.44,
         "away": 0.4
       },
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "VOID",
+      "actual_score": {
+        "home": 1,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-21T00:25:19.998706-06:00"
     },
     {
       "fixture_id": "m_0O5DlT",
