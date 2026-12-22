@@ -376,7 +376,7 @@ def is_restricted_youth_competition(league_name):
     """Exclude U21 and U23 competitions, regardless of common label formatting."""
     name = str(league_name or "").lower()
     return bool(re.search(
-        r"(?<![a-z0-9])(?:under[\\s-]*21|u[\\s-]*21|under[\\s-]*23|u[\\s-]*23)(?![0-9])",
+        r"(?<![a-z0-9])(?:under[\s-]*21|u[\s-]*21|under[\s-]*23|u[\s-]*23)(?![0-9])",
         name
     ))
 
