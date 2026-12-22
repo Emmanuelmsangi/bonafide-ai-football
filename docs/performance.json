@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-22T03:47:59.256281-06:00",
+  "updated_at": "2026-12-22T06:08:01.946488-06:00",
   "summary": {
-    "total_predictions": 132,
+    "total_predictions": 133,
     "settled_predictions": 111,
-    "pending": 15,
+    "pending": 16,
     "won": 83,
     "lost": 28,
     "void": 6,
@@ -60,7 +60,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 4,
+        "total": 5,
         "settled": 2,
         "won": 2,
         "lost": 0,
@@ -93,6 +93,27 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_2BSufN",
+      "provider": "sportstatsapi",
+      "date": "2026-12-22",
+      "created_at": "2026-12-22T06:08:01.946488-06:00",
+      "kickoff": "2026-12-22T06:00:00-06:00",
+      "home": "Bangkok United",
+      "away": "Chiangrai United",
+      "league": "Thai League 1",
+      "market": "Under 5.5 goals",
+      "probability": 94.3,
+      "expected_goals": {
+        "home": 1.4,
+        "away": 1.3
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_4BgnxB",
       "provider": "sportstatsapi",
@@ -132,7 +153,7 @@
       "expected_yellow_cards": null,
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": null,
+      "fixture_status": "47",
       "settled_at": null
     },
     {
