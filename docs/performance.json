@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-21T15:25:37.650554-06:00",
+  "updated_at": "2026-12-22T02:44:59.654740-06:00",
   "summary": {
-    "total_predictions": 128,
-    "settled_predictions": 109,
-    "pending": 13,
-    "won": 81,
+    "total_predictions": 131,
+    "settled_predictions": 111,
+    "pending": 14,
+    "won": 83,
     "lost": 28,
     "void": 6,
-    "hit_rate": 74.3,
-    "brier_score": 0.2157,
+    "hit_rate": 74.8,
+    "brier_score": 0.2118,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -44,9 +44,9 @@
       },
       {
         "market": "Over 0.5 goals",
-        "total": 4,
-        "settled": 3,
-        "won": 3,
+        "total": 5,
+        "settled": 4,
+        "won": 4,
         "lost": 0,
         "hit_rate": 100.0
       },
@@ -60,9 +60,9 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 2,
-        "settled": 1,
-        "won": 1,
+        "total": 3,
+        "settled": 2,
+        "won": 2,
         "lost": 0,
         "hit_rate": 100.0
       },
@@ -84,7 +84,7 @@
       },
       {
         "market": "Away team under 2.5 goals",
-        "total": 4,
+        "total": 5,
         "settled": 0,
         "won": 0,
         "lost": 0,
@@ -93,6 +93,69 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_45Xdks",
+      "provider": "sportstatsapi",
+      "date": "2026-12-22",
+      "created_at": "2026-12-22T02:44:59.654740-06:00",
+      "kickoff": "2026-12-22T05:00:00-06:00",
+      "home": "Rayong FC",
+      "away": "Sisaket United",
+      "league": "Thai League 1",
+      "market": "Over 0.5 goals",
+      "probability": 96.4,
+      "expected_goals": {
+        "home": 1.52,
+        "away": 1.8
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3qCVJg",
+      "provider": "sportstatsapi",
+      "date": "2026-12-22",
+      "created_at": "2026-12-22T02:44:59.654740-06:00",
+      "kickoff": "2026-12-22T09:00:00-06:00",
+      "home": "Abo Qir Semad",
+      "away": "Wadi Degla FC",
+      "league": "Premier League",
+      "market": "Under 5.5 goals",
+      "probability": 98.6,
+      "expected_goals": {
+        "home": 0.76,
+        "away": 1.18
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3AGcms",
+      "provider": "sportstatsapi",
+      "date": "2026-12-22",
+      "created_at": "2026-12-22T02:44:59.654740-06:00",
+      "kickoff": "2026-12-22T11:30:00-06:00",
+      "home": "Orlando Pirates",
+      "away": "Polokwane City",
+      "league": "Premier Soccer League",
+      "market": "Away team under 2.5 goals",
+      "probability": 99.6,
+      "expected_goals": {
+        "home": 1.82,
+        "away": 0.32
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_2jtMWs",
       "provider": "sportstatsapi",
@@ -109,10 +172,13 @@
         "away": 1.22
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-22T02:44:59.654740-06:00"
     },
     {
       "fixture_id": "m_3sJ3mI",
@@ -178,10 +244,13 @@
         "away": 2.56
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-22T02:44:59.654740-06:00"
     },
     {
       "fixture_id": "m_4QtsSs",
