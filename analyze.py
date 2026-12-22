@@ -372,6 +372,15 @@ def normalize(value):
     return " ".join(value.split())
 
 
+def is_restricted_youth_competition(league_name):
+    """Exclude U21 and U23 competitions, regardless of common label formatting."""
+    name = str(league_name or "").lower()
+    return bool(re.search(
+        r"(?<![a-z0-9])(?:under[\\s-]*21|u[\\s-]*21|under[\\s-]*23|u[\\s-]*23)(?![0-9])",
+        name
+    ))
+
+
 def team_compare_name(value):
 
     words = normalize(value).split()
@@ -1760,6 +1769,7 @@ def main():
         "country_history_used": 0,
         "global_history_used": 0,
         "fixtures_analyzed": 0,
+        "youth_fixtures_excluded": 0,
         "unexpected_errors": 0
     }
 
@@ -1780,16 +1790,32 @@ def main():
     picks = []
     market_calibration = get_market_calibration()
 
-    fixtures_skipped = 0
+    youth_fixtures = [
+        fixture for fixture in fixtures
+        if is_restricted_youth_competition(
+            (fixture.get("league") or {}).get("name", "")
+        )
+    ]
+    eligible_fixtures = [
+        fixture for fixture in fixtures
+        if not is_restricted_youth_competition(
+            (fixture.get("league") or {}).get("name", "")
+        )
+    ]
+    diagnostic["youth_fixtures_excluded"] = len(youth_fixtures)
+
+    fixtures_skipped = len(fixtures) - min(len(eligible_fixtures), MAX_FIXTURES)
     teams_checked = set()
 
     form_cache = {}
 
-    fixtures_to_analyze = fixtures[:MAX_FIXTURES]
+    fixtures_to_analyze = eligible_fixtures[:MAX_FIXTURES]
 
     print("")
     print("Starting cross-competition analysis...")
-    print("Using recent form from all available competitions...")
+    print("Ignoring all Under-21 and Under-23 competitions...")
+    print(f"Excluded youth fixtures: {len(youth_fixtures)}")
+    print("Using recent form from all eligible competitions...")
 
     for fixture in fixtures_to_analyze:
 
