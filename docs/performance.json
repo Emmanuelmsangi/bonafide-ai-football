@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-22T03:36:22.947752-06:00",
+  "updated_at": "2026-12-22T03:47:59.256281-06:00",
   "summary": {
-    "total_predictions": 131,
+    "total_predictions": 132,
     "settled_predictions": 111,
-    "pending": 14,
+    "pending": 15,
     "won": 83,
     "lost": 28,
     "void": 6,
@@ -60,7 +60,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 3,
+        "total": 4,
         "settled": 2,
         "won": 2,
         "lost": 0,
@@ -93,6 +93,27 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_4BgnxB",
+      "provider": "sportstatsapi",
+      "date": "2026-12-22",
+      "created_at": "2026-12-22T03:47:59.256281-06:00",
+      "kickoff": "2026-12-22T13:45:00-06:00",
+      "home": "Mansfield Town",
+      "away": "Leyton Orient",
+      "league": "League One",
+      "market": "Under 5.5 goals",
+      "probability": 94.8,
+      "expected_goals": {
+        "home": 1.1,
+        "away": 1.54
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_45Xdks",
       "provider": "sportstatsapi",
