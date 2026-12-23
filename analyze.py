@@ -2145,7 +2145,7 @@ def main():
     print("=" * 60)
 
     # --------------------------------------------------------
-    # RANK THE TEN MOST RELIABLE PICKS
+    # RANK THE FIFTEEN MOST RELIABLE PICKS
     # --------------------------------------------------------
 
     picks.sort(
@@ -2153,9 +2153,9 @@ def main():
         reverse=True
     )
 
-    # One best market per fixture is selected above; keep up to ten strongest
+    # One best market per fixture is selected above; keep up to fifteen strongest
     # distinct matches and never pad the list with weak alternatives.
-    picks = picks[:10]
+    picks = picks[:15]
 
     # Save and update the persistent performance history.
     performance_tracker = update_performance_tracker(
