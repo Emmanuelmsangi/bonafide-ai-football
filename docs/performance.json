@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-23T02:32:08.029236-06:00",
+  "updated_at": "2026-12-23T02:42:03.964883-06:00",
   "summary": {
-    "total_predictions": 136,
+    "total_predictions": 138,
     "settled_predictions": 115,
-    "pending": 15,
+    "pending": 17,
     "won": 87,
     "lost": 28,
     "void": 6,
@@ -36,7 +36,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 6,
+        "total": 7,
         "settled": 5,
         "won": 5,
         "lost": 0,
@@ -44,7 +44,7 @@
       },
       {
         "market": "Over 0.5 goals",
-        "total": 6,
+        "total": 7,
         "settled": 5,
         "won": 5,
         "lost": 0,
@@ -93,6 +93,48 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_3Jc0og",
+      "provider": "sportstatsapi",
+      "date": "2026-12-23",
+      "created_at": "2026-12-23T02:42:03.964883-06:00",
+      "kickoff": "2026-12-23T12:00:00-06:00",
+      "home": "Olympiacos",
+      "away": "AEK Athens",
+      "league": "Super League 1",
+      "market": "Over 0.5 goals",
+      "probability": 97.2,
+      "expected_goals": {
+        "home": 2.04,
+        "away": 1.52
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2v22c3",
+      "provider": "sportstatsapi",
+      "date": "2026-12-23",
+      "created_at": "2026-12-23T02:42:03.964883-06:00",
+      "kickoff": "2026-12-23T09:00:00-06:00",
+      "home": "Al Masry SC",
+      "away": "El Gouna FC",
+      "league": "Premier League",
+      "market": "Under 5.5 goals",
+      "probability": 97.3,
+      "expected_goals": {
+        "home": 1.36,
+        "away": 0.88
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3a16Vx",
       "provider": "sportstatsapi",
