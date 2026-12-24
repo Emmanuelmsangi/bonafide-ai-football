@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-24T01:10:16.959200-06:00",
+  "updated_at": "2026-12-24T13:22:20.302747-06:00",
   "summary": {
-    "total_predictions": 138,
+    "total_predictions": 139,
     "settled_predictions": 118,
-    "pending": 13,
+    "pending": 14,
     "won": 89,
     "lost": 29,
     "void": 7,
@@ -36,7 +36,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 7,
+        "total": 8,
         "settled": 6,
         "won": 5,
         "lost": 1,
@@ -93,6 +93,27 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_41OFPd",
+      "provider": "sportstatsapi",
+      "date": "2026-12-24",
+      "created_at": "2026-12-24T13:22:20.302747-06:00",
+      "kickoff": "2026-12-24T12:00:00-06:00",
+      "home": "Ceramica Cleopatra",
+      "away": "Al Ahly SC",
+      "league": "Premier League",
+      "market": "Under 5.5 goals",
+      "probability": 94.9,
+      "expected_goals": {
+        "home": 1.22,
+        "away": 1.4
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": "61",
+      "settled_at": null
+    },
     {
       "fixture_id": "m_3Jc0og",
       "provider": "sportstatsapi",
