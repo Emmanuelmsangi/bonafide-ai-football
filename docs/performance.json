@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-26T11:54:47.307816-06:00",
+  "updated_at": "2026-12-27T12:20:42.698465-06:00",
   "summary": {
-    "total_predictions": 144,
-    "settled_predictions": 118,
+    "total_predictions": 149,
+    "settled_predictions": 123,
     "pending": 19,
-    "won": 89,
+    "won": 94,
     "lost": 29,
     "void": 7,
-    "hit_rate": 75.4,
-    "brier_score": 0.2074,
+    "hit_rate": 76.4,
+    "brier_score": 0.199,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -28,15 +28,15 @@
       },
       {
         "market": "Over 0.5 goals",
-        "total": 12,
-        "settled": 7,
-        "won": 7,
+        "total": 14,
+        "settled": 12,
+        "won": 12,
         "lost": 0,
         "hit_rate": 100.0
       },
       {
         "market": "Under 5.5 goals",
-        "total": 8,
+        "total": 11,
         "settled": 6,
         "won": 5,
         "lost": 1,
@@ -94,6 +94,111 @@
   },
   "predictions": [
     {
+      "fixture_id": "m_2wch8O",
+      "provider": "sportstatsapi",
+      "date": "2026-12-27",
+      "created_at": "2026-12-27T12:20:42.698465-06:00",
+      "kickoff": "2026-12-27T12:15:00-06:00",
+      "home": "KV Mechelen",
+      "away": "Zulte Waregem",
+      "league": "First Division A",
+      "market": "Over 0.5 goals",
+      "probability": 95.9,
+      "expected_goals": {
+        "home": 1.62,
+        "away": 1.58
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1flKd2",
+      "provider": "sportstatsapi",
+      "date": "2026-12-27",
+      "created_at": "2026-12-27T12:20:42.698465-06:00",
+      "kickoff": "2026-12-27T12:30:00-06:00",
+      "home": "Sampdoria",
+      "away": "Hellas Verona",
+      "league": "Serie B",
+      "market": "Under 5.5 goals",
+      "probability": 96.9,
+      "expected_goals": {
+        "home": 1.16,
+        "away": 1.16
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1IeAdh",
+      "provider": "sportstatsapi",
+      "date": "2026-12-27",
+      "created_at": "2026-12-27T12:20:42.698465-06:00",
+      "kickoff": "2026-12-27T12:00:00-06:00",
+      "home": "Pyramids FC",
+      "away": "Zamalek SC",
+      "league": "Premier League",
+      "market": "Under 5.5 goals",
+      "probability": 96.7,
+      "expected_goals": {
+        "home": 1.48,
+        "away": 0.88
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0XBj91",
+      "provider": "sportstatsapi",
+      "date": "2026-12-27",
+      "created_at": "2026-12-27T12:20:42.698465-06:00",
+      "kickoff": "2026-12-27T08:00:00-06:00",
+      "home": "Arezzo",
+      "away": "LR Vicenza",
+      "league": "Serie B",
+      "market": "Under 5.5 goals",
+      "probability": 97.1,
+      "expected_goals": {
+        "home": 1.26,
+        "away": 1.02
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0QC6gL",
+      "provider": "sportstatsapi",
+      "date": "2026-12-27",
+      "created_at": "2026-12-27T12:20:42.698465-06:00",
+      "kickoff": "2026-12-27T13:00:00-06:00",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "league": "Premier League",
+      "market": "Over 0.5 goals",
+      "probability": 97.3,
+      "expected_goals": {
+        "home": 1.68,
+        "away": 1.94
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "m_3TxHiq",
       "provider": "sportstatsapi",
       "date": "2026-12-26",
@@ -109,10 +214,13 @@
         "away": 1.52
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-27T12:20:42.698465-06:00"
     },
     {
       "fixture_id": "m_3RYglW",
@@ -130,10 +238,13 @@
         "away": 3.32
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-27T12:20:42.698465-06:00"
     },
     {
       "fixture_id": "m_2bevHh",
@@ -151,10 +262,13 @@
         "away": 1.22
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 6,
+        "away": 0
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-27T12:20:42.698465-06:00"
     },
     {
       "fixture_id": "m_10cHSR",
@@ -172,10 +286,13 @@
         "away": 2.28
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 0,
+        "away": 3
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-27T12:20:42.698465-06:00"
     },
     {
       "fixture_id": "m_0oyJmb",
@@ -193,10 +310,13 @@
         "away": 2.16
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 4
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-27T12:20:42.698465-06:00"
     },
     {
       "fixture_id": "m_41OFPd",
