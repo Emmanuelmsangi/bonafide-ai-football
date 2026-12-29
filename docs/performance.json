@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-29T01:46:51.374717-06:00",
+  "updated_at": "2026-12-29T14:36:40.722283-06:00",
   "summary": {
-    "total_predictions": 151,
-    "settled_predictions": 128,
-    "pending": 16,
-    "won": 99,
+    "total_predictions": 161,
+    "settled_predictions": 129,
+    "pending": 25,
+    "won": 100,
     "lost": 29,
     "void": 7,
-    "hit_rate": 77.3,
-    "brier_score": 0.1913,
+    "hit_rate": 77.5,
+    "brier_score": 0.1898,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -28,7 +28,7 @@
       },
       {
         "market": "Over 0.5 goals",
-        "total": 14,
+        "total": 21,
         "settled": 14,
         "won": 14,
         "lost": 0,
@@ -36,11 +36,11 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 13,
-        "settled": 9,
-        "won": 8,
+        "total": 16,
+        "settled": 10,
+        "won": 9,
         "lost": 1,
-        "hit_rate": 88.9
+        "hit_rate": 90.0
       },
       {
         "market": "Away or Draw (X2)",
@@ -94,6 +94,216 @@
   },
   "predictions": [
     {
+      "fixture_id": "m_4WCGYb",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Swindon Town",
+      "away": "Exeter City",
+      "league": "League Two",
+      "market": "Under 5.5 goals",
+      "probability": 97.2,
+      "expected_goals": {
+        "home": 0.86,
+        "away": 1.4
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_4UU1yD",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Millwall",
+      "away": "Portsmouth",
+      "league": "Championship",
+      "market": "Under 5.5 goals",
+      "probability": 97.2,
+      "expected_goals": {
+        "home": 1.0,
+        "away": 1.26
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": "HT",
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3rCcmQ",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T14:00:00-06:00",
+      "home": "Birmingham City",
+      "away": "Cardiff City",
+      "league": "Championship",
+      "market": "Over 0.5 goals",
+      "probability": 97.3,
+      "expected_goals": {
+        "home": 1.84,
+        "away": 1.78
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_3iIYa1",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Colchester United",
+      "away": "Crawley Town",
+      "league": "League Two",
+      "market": "Under 5.5 goals",
+      "probability": 97.7,
+      "expected_goals": {
+        "home": 1.12,
+        "away": 1.04
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2mzmFg",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Leyton Orient",
+      "away": "Leicester City",
+      "league": "League One",
+      "market": "Over 0.5 goals",
+      "probability": 96.9,
+      "expected_goals": {
+        "home": 1.5,
+        "away": 1.96
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2Q4F3M",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Barnsley",
+      "away": "Burton Albion",
+      "league": "League One",
+      "market": "Over 0.5 goals",
+      "probability": 96.5,
+      "expected_goals": {
+        "home": 1.56,
+        "away": 1.78
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_1dq8ik",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T14:00:00-06:00",
+      "home": "Reading",
+      "away": "Peterborough United",
+      "league": "League One",
+      "market": "Over 0.5 goals",
+      "probability": 96.7,
+      "expected_goals": {
+        "home": 2.18,
+        "away": 1.24
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_15XNJ5",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Crewe Alexandra",
+      "away": "Tranmere Rovers",
+      "league": "League Two",
+      "market": "Over 0.5 goals",
+      "probability": 96.4,
+      "expected_goals": {
+        "home": 1.42,
+        "away": 1.9
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0WlT9z",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "Newport County",
+      "away": "Shrewsbury Town",
+      "league": "League Two",
+      "market": "Over 0.5 goals",
+      "probability": 96.9,
+      "expected_goals": {
+        "home": 2.02,
+        "away": 1.46
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_0BlVQk",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T14:36:40.722283-06:00",
+      "kickoff": "2026-12-29T13:45:00-06:00",
+      "home": "AFC Wimbledon",
+      "away": "Luton Town",
+      "league": "League One",
+      "market": "Over 0.5 goals",
+      "probability": 96.5,
+      "expected_goals": {
+        "home": 1.0,
+        "away": 2.34
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "m_2T0Byf",
       "provider": "sportstatsapi",
       "date": "2026-12-29",
@@ -130,10 +340,13 @@
         "away": 0.78
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-29T14:36:40.722283-06:00"
     },
     {
       "fixture_id": "m_2wch8O",
