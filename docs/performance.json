@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-29T14:36:40.722283-06:00",
+  "updated_at": "2026-12-29T17:31:13.712297-06:00",
   "summary": {
     "total_predictions": 161,
-    "settled_predictions": 129,
-    "pending": 25,
+    "settled_predictions": 130,
+    "pending": 24,
     "won": 100,
-    "lost": 29,
+    "lost": 30,
     "void": 7,
-    "hit_rate": 77.5,
-    "brier_score": 0.1898,
+    "hit_rate": 76.9,
+    "brier_score": 0.1956,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -37,10 +37,10 @@
       {
         "market": "Under 5.5 goals",
         "total": 16,
-        "settled": 10,
+        "settled": 11,
         "won": 9,
-        "lost": 1,
-        "hit_rate": 90.0
+        "lost": 2,
+        "hit_rate": 81.8
       },
       {
         "market": "Away or Draw (X2)",
@@ -130,10 +130,13 @@
         "away": 1.26
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "HT",
-      "settled_at": null
+      "status": "LOST",
+      "actual_score": {
+        "home": 4,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-29T17:31:13.712297-06:00"
     },
     {
       "fixture_id": "m_3rCcmQ",
