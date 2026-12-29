@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-28T17:11:11.505885-06:00",
+  "updated_at": "2026-12-29T01:46:51.374717-06:00",
   "summary": {
-    "total_predictions": 149,
+    "total_predictions": 151,
     "settled_predictions": 128,
-    "pending": 14,
+    "pending": 16,
     "won": 99,
     "lost": 29,
     "void": 7,
@@ -36,7 +36,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 11,
+        "total": 13,
         "settled": 9,
         "won": 8,
         "lost": 1,
@@ -93,6 +93,48 @@
     ]
   },
   "predictions": [
+    {
+      "fixture_id": "m_2T0Byf",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T01:46:51.374717-06:00",
+      "kickoff": "2026-12-29T11:30:00-06:00",
+      "home": "Ironi Kiryat Shmona",
+      "away": "Hapoel Jerusalem",
+      "league": "Ligat ha'Al",
+      "market": "Under 5.5 goals",
+      "probability": 98.8,
+      "expected_goals": {
+        "home": 1.1,
+        "away": 0.76
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2K2xRd",
+      "provider": "sportstatsapi",
+      "date": "2026-12-29",
+      "created_at": "2026-12-29T01:46:51.374717-06:00",
+      "kickoff": "2026-12-29T09:00:00-06:00",
+      "home": "Wadi Degla FC",
+      "away": "Asyut Petroleum",
+      "league": "Premier League",
+      "market": "Under 5.5 goals",
+      "probability": 98.6,
+      "expected_goals": {
+        "home": 1.16,
+        "away": 0.78
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
     {
       "fixture_id": "m_2wch8O",
       "provider": "sportstatsapi",
