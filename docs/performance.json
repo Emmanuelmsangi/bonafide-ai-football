@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T14:01:35.622585-06:00",
+  "updated_at": "2026-12-30T14:28:23.360690-06:00",
   "summary": {
     "total_predictions": 166,
     "settled_predictions": 140,
@@ -111,7 +111,7 @@
       "expected_yellow_cards": null,
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": "17",
+      "fixture_status": "43",
       "settled_at": null
     },
     {
@@ -153,7 +153,7 @@
       "expected_yellow_cards": null,
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": "16",
+      "fixture_status": "43",
       "settled_at": null
     },
     {
@@ -174,7 +174,7 @@
       "expected_yellow_cards": null,
       "status": "PENDING",
       "actual_score": null,
-      "fixture_status": "32",
+      "fixture_status": "HT",
       "settled_at": null
     },
     {
