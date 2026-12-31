@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-30T14:28:23.360690-06:00",
+  "updated_at": "2026-12-31T03:28:25.777485-06:00",
   "summary": {
-    "total_predictions": 166,
-    "settled_predictions": 140,
-    "pending": 19,
-    "won": 109,
+    "total_predictions": 167,
+    "settled_predictions": 142,
+    "pending": 18,
+    "won": 111,
     "lost": 31,
     "void": 7,
-    "hit_rate": 77.9,
-    "brier_score": 0.1884,
+    "hit_rate": 78.2,
+    "brier_score": 0.1857,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -19,20 +19,20 @@
         "hit_rate": 81.2
       },
       {
+        "market": "Over 0.5 goals",
+        "total": 27,
+        "settled": 23,
+        "won": 22,
+        "lost": 1,
+        "hit_rate": 95.7
+      },
+      {
         "market": "Under 3.5 goals",
         "total": 22,
         "settled": 22,
         "won": 14,
         "lost": 8,
         "hit_rate": 63.6
-      },
-      {
-        "market": "Over 0.5 goals",
-        "total": 26,
-        "settled": 21,
-        "won": 20,
-        "lost": 1,
-        "hit_rate": 95.2
       },
       {
         "market": "Under 5.5 goals",
@@ -94,6 +94,27 @@
   },
   "predictions": [
     {
+      "fixture_id": "m_2nJT9a",
+      "provider": "sportstatsapi",
+      "date": "2026-12-31",
+      "created_at": "2026-12-31T03:28:25.777485-06:00",
+      "kickoff": "2026-12-31T09:10:00-06:00",
+      "home": "Al Kholood",
+      "away": "Al Hazem",
+      "league": "Saudi Pro League",
+      "market": "Over 0.5 goals",
+      "probability": 97.8,
+      "expected_goals": {
+        "home": 1.9,
+        "away": 1.92
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "m_3sN3zM",
       "provider": "sportstatsapi",
       "date": "2026-12-30",
@@ -130,10 +151,13 @@
         "away": 1.56
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 5
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-31T03:28:25.777485-06:00"
     },
     {
       "fixture_id": "m_1TBsHD",
@@ -193,10 +217,13 @@
         "away": 2.28
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": null,
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2026-12-31T03:28:25.777485-06:00"
     },
     {
       "fixture_id": "m_4WCGYb",
