@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-31T14:23:47.569083-06:00",
+  "updated_at": "2027-01-01T14:39:23.919254-06:00",
   "summary": {
-    "total_predictions": 167,
-    "settled_predictions": 143,
-    "pending": 17,
-    "won": 112,
+    "total_predictions": 169,
+    "settled_predictions": 146,
+    "pending": 16,
+    "won": 115,
     "lost": 31,
     "void": 7,
-    "hit_rate": 78.3,
-    "brier_score": 0.1844,
+    "hit_rate": 78.8,
+    "brier_score": 0.1807,
     "by_market": [
       {
         "market": "Over 1.5 goals",
@@ -21,10 +21,10 @@
       {
         "market": "Over 0.5 goals",
         "total": 27,
-        "settled": 24,
-        "won": 23,
+        "settled": 27,
+        "won": 26,
         "lost": 1,
-        "hit_rate": 95.8
+        "hit_rate": 96.3
       },
       {
         "market": "Under 3.5 goals",
@@ -36,7 +36,7 @@
       },
       {
         "market": "Under 5.5 goals",
-        "total": 16,
+        "total": 18,
         "settled": 14,
         "won": 12,
         "lost": 2,
@@ -94,6 +94,48 @@
   },
   "predictions": [
     {
+      "fixture_id": "m_3RzDuB",
+      "provider": "sportstatsapi",
+      "date": "2027-01-01",
+      "created_at": "2027-01-01T14:39:23.919254-06:00",
+      "kickoff": "2027-01-01T09:00:00-06:00",
+      "home": "Colchester United",
+      "away": "Rotherham United",
+      "league": "League Two",
+      "market": "Under 5.5 goals",
+      "probability": 94.6,
+      "expected_goals": {
+        "home": 1.26,
+        "away": 1.4
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
+      "fixture_id": "m_2hei4h",
+      "provider": "sportstatsapi",
+      "date": "2027-01-01",
+      "created_at": "2027-01-01T14:39:23.919254-06:00",
+      "kickoff": "2027-01-01T09:00:00-06:00",
+      "home": "Swindon Town",
+      "away": "Crawley Town",
+      "league": "League Two",
+      "market": "Under 5.5 goals",
+      "probability": 97.2,
+      "expected_goals": {
+        "home": 0.98,
+        "away": 1.28
+      },
+      "expected_yellow_cards": null,
+      "status": "PENDING",
+      "actual_score": null,
+      "fixture_status": null,
+      "settled_at": null
+    },
+    {
       "fixture_id": "m_2nJT9a",
       "provider": "sportstatsapi",
       "date": "2026-12-31",
@@ -133,10 +175,13 @@
         "away": 1.6
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "43",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 2,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2027-01-01T14:39:23.919254-06:00"
     },
     {
       "fixture_id": "m_3ZYVIN",
@@ -178,10 +223,13 @@
         "away": 1.56
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "43",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 1
+      },
+      "fixture_status": "FT",
+      "settled_at": "2027-01-01T14:39:23.919254-06:00"
     },
     {
       "fixture_id": "m_0nUyN8",
@@ -199,10 +247,13 @@
         "away": 1.8
       },
       "expected_yellow_cards": null,
-      "status": "PENDING",
-      "actual_score": null,
-      "fixture_status": "HT",
-      "settled_at": null
+      "status": "WON",
+      "actual_score": {
+        "home": 1,
+        "away": 2
+      },
+      "fixture_status": "FT",
+      "settled_at": "2027-01-01T14:39:23.919254-06:00"
     },
     {
       "fixture_id": "m_0lYsnP",
